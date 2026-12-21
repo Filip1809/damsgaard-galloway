@@ -72,6 +72,8 @@ const countEvents = document.getElementById("countEvents");
 // ---------- DOM: Animals ----------
 const animalSummaryStats = document.getElementById("animalSummaryStats");
 const seedAnimalsBox = document.getElementById("seedAnimalsBox");
+const seedAnimalsTitle = document.getElementById("seedAnimalsTitle");
+const seedAnimalsDesc = document.getElementById("seedAnimalsDesc");
 const seedAnimalsBtn = document.getElementById("seedAnimalsBtn");
 const adminAnimalsList = document.getElementById("adminAnimalsList");
 const newAnimalBtn = document.getElementById("newAnimalBtn");
@@ -474,6 +476,31 @@ async function loadAnimals() {
   }
 }
 
+function normalizeAnimalKey(value) {
+  return String(value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function getMissingSeedAnimals() {
+  const existingNames = new Set(
+    animals.map((a) => normalizeAnimalKey(a.name)).filter(Boolean)
+  );
+  const existingPedigrees = new Set(
+    animals.map((a) => safePedigreeUrl(a.pedigree)).filter(Boolean)
+  );
+
+  return SEED_ANIMALS.filter((item) => {
+    const imgUrl = safeImageUrl(item.image);
+    const pedUrl = safePedigreeUrl(item.pedigree);
+    // Streng regel: kun dyr med både billede og stamtavle importeres automatisk
+    if (!imgUrl || !pedUrl) return false;
+
+    const nameKey = normalizeAnimalKey(item.name);
+    if (nameKey && existingNames.has(nameKey)) return false;
+    if (existingPedigrees.has(pedUrl)) return false;
+    return true;
+  });
+}
+
 function renderAdminAnimals() {
   const total = animals.length;
   const forSaleCount = animals.filter((a) => Boolean(a.forSale)).length;
@@ -483,7 +510,23 @@ function renderAdminAnimals() {
       ? "Ingen dyr oprettet endnu"
       : `${total} dyr i alt · ${forSaleCount} til salg`;
 
-  seedAnimalsBox.hidden = total > 0;
+  const missingSeed = getMissingSeedAnimals();
+  seedAnimalsBox.hidden = missingSeed.length === 0;
+  if (missingSeed.length > 0) {
+    if (seedAnimalsTitle) {
+      seedAnimalsTitle.textContent =
+        total === 0
+          ? "Ingen dyr i databasen endnu"
+          : `${missingSeed.length} klargjorte stambogsdyr mangler i databasen`;
+    }
+    if (seedAnimalsDesc) {
+      seedAnimalsDesc.textContent =
+        total === 0
+          ? `Indlæs de ${missingSeed.length} klargjorte dyr fra besætningen (kun dyr med både billede og stamtavle).`
+          : `Indlæs de ${missingSeed.length} manglende dyr med både billede og stamtavle. Eksisterende dyr springes automatisk over, så intet duplikeres eller overskrives.`;
+    }
+    seedAnimalsBtn.textContent = `Indlæs ${missingSeed.length} manglende dyr`;
+  }
 
   if (total === 0) {
     adminAnimalsList.innerHTML = "";
@@ -717,10 +760,19 @@ animalForm.addEventListener("submit", async (e) => {
 });
 
 seedAnimalsBtn.addEventListener("click", async () => {
+  const toImport = getMissingSeedAnimals();
+  if (toImport.length === 0) {
+    showNotice("Alle klargjorte stambogsdyr findes allerede i databasen.");
+    renderAdminAnimals();
+    return;
+  }
+
   seedAnimalsBtn.disabled = true;
-  seedAnimalsBtn.textContent = "Indlæser...";
+  let imported = 0;
   try {
-    for (const item of SEED_ANIMALS) {
+    for (const item of toImport) {
+      imported += 1;
+      seedAnimalsBtn.textContent = `Indlæser ${imported} / ${toImport.length}...`;
       await addDoc(collection(db, "animals"), {
         ...item,
         createdAt: serverTimestamp(),
@@ -728,13 +780,18 @@ seedAnimalsBtn.addEventListener("click", async () => {
       });
     }
     await loadAnimals();
-    showNotice("Eksempeldyr er nu indlæst i Firestore.");
+    showNotice(
+      `${imported} ${imported === 1 ? "nyt dyr" : "nye dyr"} med billede og stamtavle er nu indlæst i Firestore (uden dubletter).`
+    );
   } catch (err) {
     console.error(err);
+    await loadAnimals();
     showNotice(translateFirestoreError(err), "error");
   } finally {
     seedAnimalsBtn.disabled = false;
-    seedAnimalsBtn.textContent = "Indlæs nuværende eksempeldata";
+    const remaining = getMissingSeedAnimals().length;
+    seedAnimalsBtn.textContent =
+      remaining > 0 ? `Indlæs ${remaining} manglende dyr` : "Alle dyr indlæst";
   }
 });
 

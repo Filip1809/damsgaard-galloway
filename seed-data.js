@@ -30,51 +30,363 @@ export const LOCAL_PEDIGREES = [
   { label: "Snæbum Queenie (PNG)", path: "documents/stamtavler/snaebum-queenie.png" }
 ];
 
+// ==========================================================
+// Ukomplette dyr fra damsgaard-galloway.dk (IKKE inkluderet i
+// SEED_ANIMALS, da de mangler stamtavle — kan tilføjes senere
+// af gårdens ejer direkte i admin.html):
+//   - Munkhøjs Fibonacci (Tyr, mangler stamtavle)
+//   - Damsgaard Bryan (Tyr, Til salg efter 1/4-27, mangler stamtavle)
+//   - Damsgaard Balder (Tyr, Til salg, uden stambog)
+//
+// Bemærk: De 23 historiske SOLGT!-dyr fra #Til-salg (bl.a.
+// Damsgaard Alvin og Damsgaards Asterix) er bevidst udeladt.
+// ==========================================================
+
 export const SEED_ANIMALS = [
   {
-    name: "Damsgaard Alvin",
-    type: "Kalv (CKR 00202)",
-    category: "tyr",
-    color: "Hvid m. rødbrunt hoved",
-    born: "11. maj 2025",
-    status: "Til salg",
-    forSale: true,
-    price: "Pris efter aftale",
-    image: "images/alvin.jpg",
-    pedigree: "",
-    summary: "Tillidsfuld og racetypisk hvid Galloway-tyrekalv med varme rødbrune markeringer.",
-    details:
-      "Damsgaard Alvin (øremærke 00202, født 11. maj 2025). Opvokset på græs med rolig daglig håndtering. Kontakt os gerne for oplysninger om stamtavle, afstamning og mulighed for besøg på gården."
-  },
-  {
-    name: "Damsgaard Abby",
-    type: "Kalv (CKR 00208)",
+    name: "Filsø Ø Mary",
+    type: "Ko",
     category: "kvie-ko",
-    color: "Rød rigget (Belted)",
-    born: "2025",
-    status: "Til salg",
-    forSale: true,
-    price: "Pris efter aftale",
-    image: "images/abby.jpg",
-    pedigree: "documents/stamtavler/damsgaard-abby.jpeg",
-    summary: "Fin rød rigget Galloway-kviekalv fra rolige og hårdføre blodlinjer.",
-    details:
-      "Damsgaard Abby (øremærke 00208, født 2025). Rød rigget Galloway med godt sind og stærke moderegenskaber i afstamningen. Kontakt os for stamtavle og fremvisning."
-  },
-  {
-    name: "Rød Rigget Galloway",
-    type: "Besætning",
-    category: "kvie-ko",
-    color: "Rød rigget (Belted)",
-    born: "Avlsbesætning",
+    color: "",
+    born: "",
     status: "Avlsdyr",
     forSale: false,
     price: "Ikke til salg",
-    image: "images/red-belted.jpg",
-    pedigree: "",
-    summary: "Rød rigget Galloway-avlsdyr på græs hos Damsgaard Galloway i Ørnhøj.",
+    image: "images/dyr/filsoe-oe-mary.jpg",
+    pedigree: "documents/stamtavler/filsoe-oe-mary.png",
+    summary: "Stambogsført Galloway-ko i avlsbesætningen hos Damsgaard Galloway i Ørnhøj.",
     details:
-      "En del af vores faste avlsbesætning i Ørnhøj, der går ude i naturen året rundt og indgår i vores arbejde med sunde blodlinjer og skånsom afgræsning."
+      "Filsø Ø Mary er en del af vores stambogsførte avlsbesætning hos Damsgaard Galloway. Åbn stamtavlen herunder for fuld afstamning og oplysninger."
+  },
+  {
+    name: "Filsø Ø NejaHR",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "Hvid m. røde markeringer",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/filsoe-oe-nejahr.jpg",
+    pedigree: "documents/stamtavler/filsoe-oe-nejahr.png",
+    summary: "Stambogsført Galloway-ko i avlsbesætningen hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Filsø Ø NejaHR indgår i vores stambogsførte avlsbesætning i Ørnhøj. Åbn stamtavlen herunder for fuld afstamning og registreringsoplysninger."
+  },
+  {
+    name: "Snæbum Queenie",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/snaebum-queenie.jpg",
+    pedigree: "documents/stamtavler/snaebum-queenie.png",
+    summary: "Stambogsført Galloway-ko i avlsbesætningen hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Snæbum Queenie er en del af vores stambogsførte avlsbesætning hos Damsgaard Galloway. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Moesgaards Dina",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/moesgaards-dina.jpg",
+    pedigree: "documents/stamtavler/dina.pdf",
+    summary: "Stambogsført Galloway-ko i avlsbesætningen hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Moesgaards Dina er en del af vores stambogsførte avlsbesætning i Ørnhøj. Åbn stamtavlen (PDF) herunder for fuld afstamning og detaljer."
+  },
+  {
+    name: "Grædstrup Nedergårds Isabella",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/graedstrup-nedergaards-isabella.jpg",
+    pedigree: "documents/stamtavler/graedstrup-nedergaards-isabella.png",
+    summary: "Stambogsført Galloway-ko i avlsbesætningen hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Grædstrup Nedergårds Isabella indgår i vores stambogsførte avlsbesætning. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Tinka",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-tinka.jpg",
+    pedigree: "documents/stamtavler/damsgaard-tinka.png",
+    summary: "Stambogsført Galloway-ko af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Tinka er opdrættet på gården og indgår i vores stambogsførte avlsbesætning. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Trolderik",
+    type: "Tyr",
+    category: "tyr",
+    color: "Hvid m. røde markeringer",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-trolderik.jpg",
+    pedigree: "documents/stamtavler/damsgaard-trolderik-hr.png",
+    summary: "Stambogsført Galloway-tyr af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Trolderik HR er opdrættet på gården og registreret med fuld stamtavle. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Hedetoft Ulrikke RB",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "Rød rigget (Belted)",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/hedetoft-ulrikke-rb.jpg",
+    pedigree: "documents/stamtavler/hedetoft-ulrikke-rb.png",
+    summary: "Stambogsført rød rigget Galloway-ko i avlsbesætningen hos Damsgaard Galloway.",
+    details:
+      "Hedetoft Ulrikke RB indgår i vores stambogsførte avlsbesætning med rød rigget Galloway. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Veronica",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-veronica.jpg",
+    pedigree: "documents/stamtavler/damsgaard-veronica.png",
+    summary: "Stambogsført Galloway-ko af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Veronica er opdrættet hos Damsgaard Galloway og registreret med fuld stamtavle. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Vilma",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-vilma.jpg",
+    pedigree: "documents/stamtavler/damsgaard-vilma.png",
+    summary: "Stambogsført Galloway-ko af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Vilma er opdrættet på gården og indgår i vores stambogsførte avlsbesætning. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Viola",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-viola.jpg",
+    pedigree: "documents/stamtavler/damsgaard-viola.png",
+    summary: "Stambogsført Galloway-ko af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Viola er opdrættet på gården og indgår i vores stambogsførte avlsbesætning. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Vera",
+    type: "Kvie",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-vera.jpg",
+    pedigree: "documents/stamtavler/damsgaard-vera.png",
+    summary: "Stambogsført Galloway-kvie af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Vera er en stambogsført kvie fra vores egen besætning i Ørnhøj. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Grædstrup Nedergårds Buster",
+    type: "Tyr",
+    category: "tyr",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/graedstrup-nedergaards-buster.jpg",
+    pedigree: "documents/stamtavler/graedstrup-nedergaards-buster.jpeg",
+    summary: "Stambogsført Galloway-tyr i avlsbesætningen hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Grædstrup Nedergårds Buster indgår som stambogsført tyr i vores avlsarbejde i Ørnhøj. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Valentina",
+    type: "Ko",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-valentina.jpg",
+    pedigree: "documents/stamtavler/damsgaard-valentina.png",
+    summary: "Stambogsført Galloway-ko af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Valentina er opdrættet på gården og indgår i vores stambogsførte avlsbesætning. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Amaryllis",
+    type: "Kvie",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-amaryllis.jpg",
+    pedigree: "documents/stamtavler/damsgaard-amaryllis.jpeg",
+    summary: "Stambogsført Galloway-kvie af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Amaryllis er en stambogsført kvie opdrættet hos Damsgaard Galloway i Ørnhøj. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Alfred",
+    type: "Tyr",
+    category: "tyr",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-alfred.jpg",
+    pedigree: "documents/stamtavler/stamtavle-alfred.pdf",
+    summary: "Stambogsført Galloway-tyr af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Alfred er en stambogsført tyr opdrættet hos Damsgaard Galloway. Åbn stamtavlen (PDF) herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Amazing",
+    type: "Kvie",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-amazing.jpg",
+    pedigree: "documents/stamtavler/damsgaard-amazing.jpeg",
+    summary: "Stambogsført Galloway-kvie af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Amazing er en stambogsført kvie fra vores egen besætning i Ørnhøj. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Abby",
+    type: "Kvie (CKR 00208)",
+    category: "kvie-ko",
+    color: "Rød rigget (Belted)",
+    born: "2025",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/abby.jpg",
+    pedigree: "documents/stamtavler/damsgaard-abby.jpeg",
+    summary: "Stambogsført rød rigget Galloway-kvie fra rolige og hårdføre blodlinjer.",
+    details:
+      "Damsgaard Abby (øremærke 00208, født 2025). Stambogsført rød rigget Galloway med godt sind og stærke moderegenskaber i afstamningen. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Baloo",
+    type: "Tyr",
+    category: "tyr",
+    color: "",
+    born: "",
+    status: "Til salg",
+    forSale: true,
+    price: "Pris efter aftale",
+    image: "images/dyr/damsgaard-baloo.jpg",
+    pedigree: "documents/stamtavler/stamtavle-baloo.pdf",
+    summary: "Stambogsført Galloway-tyr til salg fra Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Baloo er en stambogsført tyr fra vores besætning i Ørnhøj, som aktuelt er til salg. Åbn stamtavlen (PDF) herunder, eller kontakt os for en uforpligtende snak og besøg på gården."
+  },
+  {
+    name: "Damsgaard Bellis HRØ",
+    type: "Kvie",
+    category: "kvie-ko",
+    color: "Hvid m. røde ører",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-bellis.jpg",
+    pedigree: "documents/stamtavler/stamtavle-bellis.pdf",
+    summary: "Stambogsført hvid Galloway-kvie med røde markeringer fra Damsgaard Galloway.",
+    details:
+      "Damsgaard Bellis HRØ er en stambogsført kvie opdrættet på gården i Ørnhøj. Åbn stamtavlen (PDF) herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Bellevue",
+    type: "Kvie",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-bellevue.jpg",
+    pedigree: "documents/stamtavler/stamtavle-bellevue.png",
+    summary: "Stambogsført Galloway-kvie af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Bellevue er en stambogsført kvie fra vores egen besætning i Ørnhøj. Åbn stamtavlen herunder for fuld afstamning."
+  },
+  {
+    name: "Damsgaard Bruce",
+    type: "Tyr",
+    category: "tyr",
+    color: "",
+    born: "",
+    status: "Til salg efter 1/4-27",
+    forSale: true,
+    price: "Pris efter aftale",
+    image: "images/dyr/damsgaard-bruce.jpg",
+    pedigree: "documents/stamtavler/stamtavle-bruce.pdf",
+    summary: "Stambogsført Galloway-tyr fra Damsgaard Galloway — til salg efter fravænning (1/4-27).",
+    details:
+      "Damsgaard Bruce er en stambogsført tyr fra vores besætning i Ørnhøj, som er til salg efter fravænning (efter 1/4-27). Åbn stamtavlen (PDF) herunder, eller kontakt os ved interesse."
+  },
+  {
+    name: "Damsgaard Birgitte",
+    type: "Kvie",
+    category: "kvie-ko",
+    color: "",
+    born: "",
+    status: "Avlsdyr",
+    forSale: false,
+    price: "Ikke til salg",
+    image: "images/dyr/damsgaard-birgitte.jpg",
+    pedigree: "documents/stamtavler/stamtavle-birgitte.pdf",
+    summary: "Stambogsført Galloway-kvie af eget opdræt hos Damsgaard Galloway i Ørnhøj.",
+    details:
+      "Damsgaard Birgitte er en stambogsført kvie opdrættet hos Damsgaard Galloway i Ørnhøj. Åbn stamtavlen (PDF) herunder for fuld afstamning."
   }
 ];
 
