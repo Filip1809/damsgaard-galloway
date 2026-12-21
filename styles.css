@@ -54,6 +54,9 @@ html {
     opacity: 1 !important;
     transform: none !important;
   }
+  .animal-card:hover .animal-thumb img {
+    transform: none !important;
+  }
 }
 
 body {
@@ -1366,6 +1369,10 @@ p {
   margin-bottom: 24px;
 }
 
+.empty-state .inline-actions {
+  justify-content: center;
+}
+
 .not-found-card {
   background: var(--white);
   border: 1px solid var(--border);
@@ -1714,6 +1721,7 @@ p {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
+  object-position: center 22%;
   transition: transform 0.45s ease;
 }
 
@@ -2262,6 +2270,7 @@ p {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
+  object-position: center 22%;
 }
 
 .modal-body {

@@ -278,11 +278,34 @@ function renderAnimals(filter = currentAnimalFilter) {
   });
 
   if (filtered.length === 0) {
+    const filterLabel =
+      filter === "tyr"
+        ? "tyre"
+        : filter === "kvie-ko"
+          ? "kvier og køer"
+          : "dyr i denne kategori";
+    const waitlistUrl = buildContactUrl(
+      `Venteliste / forespørgsel (${filterLabel})`,
+      `Hej Damsgaard Galloway,\n\nJeg kiggede efter ${filterLabel} på jeres hjemmeside og vil meget gerne høre fra jer, hvis I har noget på vej.`
+    );
+
     animalGrid.classList.remove("animal-grid");
     animalGrid.innerHTML = `
       <div class="empty-state">
-        <h3>Ingen dyr i denne kategori lige nu</h3>
-        <p>Prøv at vælge et andet filter for at se resten af besætningen.</p>
+        <p class="eyebrow">Opdateres løbende</p>
+        <h3>Ingen ${escapeHtml(filterLabel)} i denne kategori lige nu</h3>
+        <p>
+          Der vises ingen ${escapeHtml(filterLabel)} lige nu, men vi får løbende nye kalve og ungdyr.
+          Skriv dig gerne på vores venteliste, eller kontakt os for en uforpligtende snak.
+        </p>
+        <div class="inline-actions">
+          <a href="${escapeHtml(waitlistUrl)}" class="btn btn-primary">
+            Kom på venteliste <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+          <a href="kontakt.html" class="btn-link">
+            Kontakt gården <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
       </div>
     `;
     initScrollReveal(animalGrid);
@@ -691,12 +714,14 @@ if (newsModal) {
 // ---------- Pop-up for dyredetaljer ----------
 const animalModal = document.getElementById("animalModal");
 let selectedAnimal = null;
+let lastAnimalModalTrigger = null;
 
 function openAnimalModal(id) {
   if (!animalModal) return;
   const animal = animals.find((item) => item.id === id);
   if (!animal) return;
   selectedAnimal = animal;
+  lastAnimalModalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
   const modalImg = document.getElementById("modalImg");
   const modalTitle = document.getElementById("modalTitle");
@@ -752,19 +777,28 @@ function openAnimalModal(id) {
       modalPedigreeBtn.innerHTML = `${isPdf ? "Se stamtavle (PDF)" : "Se stamtavle"} <span class="btn-arrow" aria-hidden="true">&#8599;</span>`;
       modalPedigreeBtn.hidden = false;
     } else {
-      modalPedigreeBtn.href = "#";
+      modalPedigreeBtn.removeAttribute("href");
       modalPedigreeBtn.hidden = true;
     }
   }
 
   animalModal.hidden = false;
   document.body.style.overflow = "hidden";
+
+  const inquireBtn = document.getElementById("modalInquireBtn");
+  if (inquireBtn) {
+    requestAnimationFrame(() => inquireBtn.focus());
+  }
 }
 
 function closeAnimalModal() {
   if (!animalModal || animalModal.hidden) return;
   animalModal.hidden = true;
   document.body.style.overflow = "";
+  if (lastAnimalModalTrigger && typeof lastAnimalModalTrigger.focus === "function") {
+    lastAnimalModalTrigger.focus();
+  }
+  lastAnimalModalTrigger = null;
 }
 
 if (animalModal) {
