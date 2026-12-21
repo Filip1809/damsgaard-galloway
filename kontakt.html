@@ -158,22 +158,32 @@
           </dl>
         </div>
 
-        <form class="contact-form" id="contactForm" novalidate>
+        <form
+          class="contact-form"
+          id="contactForm"
+          action="https://api.web3forms.com/submit"
+          method="POST"
+          novalidate
+        >
+          <input type="hidden" name="access_key" value="06b1e76f-5a29-446a-abad-eeb05aad66e0" />
+          <input type="hidden" name="from_name" value="Damsgaard Galloway Hjemmeside" />
+          <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden aria-hidden="true" />
+
           <p class="form-prefill-note" id="formPrefillNote" hidden></p>
 
           <div class="form-row">
             <label for="senderName">Navn</label>
-            <input id="senderName" name="name" type="text" placeholder="Dit fulde navn" required />
+            <input id="senderName" name="name" type="text" autocomplete="name" placeholder="Dit fulde navn" required />
           </div>
 
           <div class="form-two">
             <div class="form-row">
               <label for="senderEmail">E-mail</label>
-              <input id="senderEmail" name="email" type="email" placeholder="dig@eksempel.dk" required />
+              <input id="senderEmail" name="email" type="email" autocomplete="email" placeholder="dig@eksempel.dk" required />
             </div>
             <div class="form-row">
               <label for="senderPhone">Telefon (valgfrit)</label>
-              <input id="senderPhone" name="phone" type="tel" placeholder="+45 ..." />
+              <input id="senderPhone" name="phone" type="tel" autocomplete="tel" placeholder="+45 ..." />
             </div>
           </div>
 
@@ -187,12 +197,11 @@
             <textarea id="senderMessage" name="message" rows="5" placeholder="Skriv din besked her..." required></textarea>
           </div>
 
-          <button class="btn btn-primary btn-full" type="submit">
+          <button class="btn btn-primary btn-full" id="contactSubmitBtn" type="submit">
             Send henvendelse <span class="btn-arrow" aria-hidden="true">&rarr;</span>
           </button>
           <p class="form-hint">
-            Lokal forhåndsvisning: Formularen viser en bekræftelse her på skærmen, men sender
-            ikke rigtig mail endnu. Det kobler vi på senere.
+            Vi svarer hurtigst muligt — du er også altid velkommen til at ringe direkte.
           </p>
           <p class="form-feedback" id="formFeedback" role="status" aria-live="polite" hidden></p>
         </form>

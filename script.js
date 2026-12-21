@@ -776,15 +776,18 @@ if (animalModal) {
   }
 }
 
-// ---------- Kontaktformular & URL-parametre (kontakt.html) ----------
+// ---------- Kontaktformular & URL-parametre (kontakt.html + Web3Forms) ----------
 const contactForm = document.getElementById("contactForm");
 if (contactForm) {
   const subjectInput = document.getElementById("senderSubject");
   const messageInput = document.getElementById("senderMessage");
   const nameInput = document.getElementById("senderName");
   const emailInput = document.getElementById("senderEmail");
+  const phoneInput = document.getElementById("senderPhone");
+  const submitBtn = document.getElementById("contactSubmitBtn") || contactForm.querySelector('[type="submit"]');
   const formFeedback = document.getElementById("formFeedback");
   const prefillNote = document.getElementById("formPrefillNote");
+  const defaultBtnHtml = submitBtn ? submitBtn.innerHTML : "";
 
   const params = new URLSearchParams(window.location.search);
   const emneParam = params.get("emne");
@@ -803,28 +806,96 @@ if (contactForm) {
       : "Formularen er forudfyldt ud fra dit valg. Udfyld blot dine kontaktoplysninger.";
   }
 
-  contactForm.addEventListener("submit", (e) => {
+  function showFormFeedback(message, isError = false) {
+    if (!formFeedback) return;
+    formFeedback.hidden = false;
+    formFeedback.classList.toggle("is-error", isError);
+    formFeedback.textContent = message;
+  }
+
+  contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    const botcheck = contactForm.querySelector('input[name="botcheck"]');
+    if (botcheck && botcheck.checked) return;
+
     const name = nameInput ? nameInput.value.trim() : "";
     const email = emailInput ? emailInput.value.trim() : "";
+    const phone = phoneInput ? phoneInput.value.trim() : "";
+    const subject = subjectInput ? subjectInput.value.trim() : "";
     const message = messageInput ? messageInput.value.trim() : "";
 
     if (!name || !email || !message) {
-      if (formFeedback) {
-        formFeedback.hidden = false;
-        formFeedback.classList.add("is-error");
-        formFeedback.textContent = "Udfyld venligst navn, e-mail og besked før du sender.";
-      }
+      showFormFeedback("Udfyld venligst navn, e-mail og besked før du sender.", true);
+      if (!name && nameInput) nameInput.focus();
+      else if (!email && emailInput) emailInput.focus();
+      else if (!message && messageInput) messageInput.focus();
       return;
     }
 
-    if (formFeedback) {
-      formFeedback.hidden = false;
-      formFeedback.classList.remove("is-error");
-      formFeedback.textContent = `Tak, ${name}! (Demo-tilstand: Din besked blev ikke sendt rigtigt endnu, fordi vi ikke har koblet e-mail på siden.)`;
+    if ((emailInput && !emailInput.checkValidity()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showFormFeedback("Indtast venligst en gyldig e-mailadresse.", true);
+      if (emailInput) emailInput.focus();
+      return;
     }
-    contactForm.reset();
-    if (prefillNote) prefillNote.hidden = true;
+
+    const accessKey = contactForm.querySelector('input[name="access_key"]')?.value.trim() || "";
+    const fromName =
+      contactForm.querySelector('input[name="from_name"]')?.value.trim() ||
+      "Damsgaard Galloway Hjemmeside";
+
+    if (formFeedback) formFeedback.hidden = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sender henvendelse...";
+    }
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          from_name: fromName,
+          subject: subject || "Ny henvendelse fra Damsgaard Galloway",
+          replyto: email,
+          name,
+          email,
+          phone: phone || "Ikke oplyst",
+          message,
+          botcheck: false
+        })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Kunne ikke sende henvendelsen.");
+      }
+
+      showFormFeedback(
+        `Tak for din henvendelse, ${name}! Din besked er sendt, og vi vender tilbage hurtigst muligt.`,
+        false
+      );
+      contactForm.reset();
+      if (prefillNote) prefillNote.hidden = true;
+      if (window.location.search && window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+    } catch (err) {
+      console.error("Fejl ved afsendelse via Web3Forms:", err);
+      showFormFeedback(
+        "Beklager — beskeden kunne ikke sendes lige nu. Prøv igen om et øjeblik, eller skriv direkte til damsgaard-galloway@outlook.dk.",
+        true
+      );
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = defaultBtnHtml;
+      }
+    }
   });
 }
 
