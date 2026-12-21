@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Damsgaard Galloway</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="images/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-body">
+  <!-- Indlæsning af login-status -->
+  <div class="admin-boot" id="adminBoot" role="status" aria-live="polite">
+    <div class="loading-state">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <span>Forbinder til redigeringspanelet...</span>
+    </div>
+  </div>
+
+  <!-- Login-skærm -->
+  <main class="admin-auth-screen" id="adminAuthView" hidden>
+    <div class="admin-auth-card">
+      <div class="admin-auth-brand">
+        <span class="admin-auth-logo">
+          <img src="images/logo.png" alt="Damsgaard Galloway logo" />
+        </span>
+        <div>
+          <p class="eyebrow">Redigeringspanel</p>
+          <h1>Damsgaard Galloway</h1>
+        </div>
+      </div>
+
+      <p class="muted admin-auth-intro">
+        Log ind med gårdens administrator-konto for at opdatere dyr, nyheder og kalender.
+      </p>
+
+      <form id="loginForm" novalidate>
+        <div class="form-row">
+          <label for="loginEmail">E-mail</label>
+          <input
+            id="loginEmail"
+            name="email"
+            type="email"
+            autocomplete="username"
+            placeholder="admin@eksempel.dk"
+            required
+          />
+        </div>
+
+        <div class="form-row">
+          <label for="loginPassword">Adgangskode</label>
+          <input
+            id="loginPassword"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Din adgangskode"
+            required
+          />
+        </div>
+
+        <p class="form-feedback is-error" id="loginError" role="alert" hidden></p>
+
+        <button class="btn btn-primary btn-full" id="loginSubmitBtn" type="submit">
+          Log ind <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+        </button>
+      </form>
+
+      <div class="admin-auth-foot">
+        <a href="index.html" class="btn-link">
+          <span aria-hidden="true">&larr;</span> Tilbage til forsiden
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Indlogget admin-panel -->
+  <div class="admin-app" id="adminAppView" hidden>
+    <header class="admin-topbar">
+      <div class="container admin-topbar-inner">
+        <div class="admin-topbar-brand">
+          <a href="index.html" class="brand" aria-label="Damsgaard Galloway forside">
+            <span class="brand-logo-wrap">
+              <img class="brand-logo" src="images/logo.png" alt="Damsgaard Galloway logo" />
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">Damsgaard</span>
+              <span class="brand-sub">Redigeringspanel</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="admin-topbar-actions">
+          <span class="admin-user-email" id="adminUserEmail"></span>
+          <a href="index.html" class="btn btn-sm admin-site-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            Se hjemmesiden
+          </a>
+          <button class="btn btn-primary-dark btn-sm" id="logoutBtn" type="button">Log ud</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="container">
+        <div class="admin-page-head">
+          <div>
+            <p class="eyebrow">Indholdsstyring</p>
+            <h1>Opdater gården</h1>
+            <p class="muted">
+              Ændringer gemmes direkte i databasen og slår med det samme igennem på hjemmesiden.
+            </p>
+          </div>
+        </div>
+
+        <!-- Status-besked (toast/banner) -->
+        <div class="admin-notice" id="adminNotice" role="status" aria-live="polite" hidden></div>
+
+        <!-- Præcis 3 faner -->
+        <nav class="admin-tabs" role="tablist" aria-label="Redigeringsfaner">
+          <button
+            class="admin-tab is-active"
+            type="button"
+            role="tab"
+            id="tabBtn-animals"
+            aria-selected="true"
+            aria-controls="panel-animals"
+            data-tab="animals"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            <span>Vores dyr / Til salg</span>
+            <span class="admin-tab-count" id="countAnimals">0</span>
+          </button>
+
+          <button
+            class="admin-tab"
+            type="button"
+            role="tab"
+            id="tabBtn-news"
+            aria-selected="false"
+            aria-controls="panel-news"
+            data-tab="news"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+              <path d="M18 14h-8" />
+              <path d="M15 18h-5" />
+              <path d="M10 6h8v4h-8V6Z" />
+            </svg>
+            <span>Nyheder</span>
+            <span class="admin-tab-count" id="countNews">0</span>
+          </button>
+
+          <button
+            class="admin-tab"
+            type="button"
+            role="tab"
+            id="tabBtn-events"
+            aria-selected="false"
+            aria-controls="panel-events"
+            data-tab="events"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>Kalender</span>
+            <span class="admin-tab-count" id="countEvents">0</span>
+          </button>
+        </nav>
+
+        <!-- ==================== FANE 1: VORES DYR / TIL SALG ==================== -->
+        <section
+          class="admin-panel"
+          id="panel-animals"
+          role="tabpanel"
+          aria-labelledby="tabBtn-animals"
+        >
+          <div class="admin-workspace">
+            <!-- Liste over dyr -->
+            <div class="admin-list-col">
+              <div class="admin-col-head">
+                <div>
+                  <h2>Besætning &amp; salgsdyr</h2>
+                  <p class="muted admin-col-sub" id="animalSummaryStats">Henter dyr...</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="newAnimalBtn">
+                  + Opret dyr
+                </button>
+              </div>
+
+              <div class="admin-seed-box" id="seedAnimalsBox" hidden>
+                <div>
+                  <h3>Ingen dyr i databasen endnu</h3>
+                  <p class="muted">
+                    Du kan hurtigt oprette de 3 nuværende eksempeldyr fra projektet med ét klik, så du kan teste hele siden med det samme.
+                  </p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="seedAnimalsBtn">
+                  Indlæs nuværende eksempeldata
+                </button>
+              </div>
+
+              <div class="admin-item-list" id="adminAnimalsList"></div>
+            </div>
+
+            <!-- Formular: Opret / redigér dyr -->
+            <div class="admin-form-col">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2 id="animalFormTitle">Opret nyt dyr</h2>
+                  <button class="btn-link" type="button" id="animalCancelEditBtn" hidden>
+                    Annuller
+                  </button>
+                </div>
+
+                <form id="animalForm" novalidate>
+                  <input type="hidden" id="animalId" />
+
+                  <div class="form-row">
+                    <label for="animalName">Navn *</label>
+                    <input id="animalName" type="text" maxlength="120" placeholder="Fx Damsgaard Alvin" required />
+                  </div>
+
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="animalCategory">Kategori *</label>
+                      <select id="animalCategory" required>
+                        <option value="kvie-ko">Kvie / ko</option>
+                        <option value="tyr">Tyr</option>
+                      </select>
+                    </div>
+                    <div class="form-row">
+                      <label for="animalType">Type / øremærke</label>
+                      <input id="animalType" type="text" maxlength="120" placeholder="Fx Kalv (CKR 00202)" />
+                    </div>
+                  </div>
+
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="animalColor">Farve</label>
+                      <input id="animalColor" type="text" maxlength="120" placeholder="Fx Hvid m. rødbrunt hoved" />
+                    </div>
+                    <div class="form-row">
+                      <label for="animalBorn">Født / årgang</label>
+                      <input id="animalBorn" type="text" maxlength="80" placeholder="Fx 11. maj 2025" />
+                    </div>
+                  </div>
+
+                  <div class="admin-sale-toggle-box">
+                    <label class="admin-switch-label" for="animalForSale">
+                      <input id="animalForSale" type="checkbox" class="admin-switch-input" />
+                      <span class="admin-switch-track" aria-hidden="true"></span>
+                      <span>
+                        <strong>Til salg</strong>
+                        <small class="muted">Vises på Til salg-siden, forsiden og i menu-tælleren</small>
+                      </span>
+                    </label>
+                  </div>
+
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="animalStatus">Status-mærkat</label>
+                      <input id="animalStatus" type="text" maxlength="60" placeholder="Fx Til salg eller Avlsdyr" />
+                    </div>
+                    <div class="form-row">
+                      <label for="animalPrice">Pris</label>
+                      <input id="animalPrice" type="text" maxlength="80" placeholder="Fx Pris efter aftale" />
+                    </div>
+                  </div>
+
+                  <!-- Billedupload til Cloudinary -->
+                  <div class="form-row">
+                    <label for="animalImageFile">Billede</label>
+                    <div class="admin-upload-box" id="animalUploadBox">
+                      <div class="admin-upload-preview" id="animalPreviewWrap" hidden>
+                        <img id="animalPreviewImg" alt="Forhåndsvisning af dyrebillede" />
+                        <button type="button" class="admin-remove-img" id="animalRemoveImgBtn">
+                          Fjern billede
+                        </button>
+                      </div>
+
+                      <div class="admin-upload-controls">
+                        <label class="btn btn-sm admin-upload-btn" for="animalImageFile">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                          </svg>
+                          Vælg billede fra computer / mobil
+                        </label>
+                        <input id="animalImageFile" type="file" accept="image/*" hidden />
+                        <span class="admin-upload-status" id="animalUploadStatus" aria-live="polite"></span>
+                      </div>
+                      <input id="animalImageUrl" type="hidden" />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="animalSummary">Kort beskrivelse (til oversigtskort)</label>
+                    <textarea id="animalSummary" rows="2" maxlength="600" placeholder="1-2 linjer som vises på kortet..."></textarea>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="animalDetails">Fuld beskrivelse &amp; stamtavle (til detalje-pop-up)</label>
+                    <textarea id="animalDetails" rows="4" maxlength="5000" placeholder="Skriv om afstamning, temperament, stamtavle m.m."></textarea>
+                  </div>
+
+                  <div class="admin-form-actions">
+                    <button class="btn btn-primary btn-full" id="animalSubmitBtn" type="submit">
+                      Gem dyr
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== FANE 2: NYHEDER ==================== -->
+        <section
+          class="admin-panel"
+          id="panel-news"
+          role="tabpanel"
+          aria-labelledby="tabBtn-news"
+          hidden
+        >
+          <div class="admin-workspace">
+            <!-- Liste over nyheder -->
+            <div class="admin-list-col">
+              <div class="admin-col-head">
+                <div>
+                  <h2>Nyheder fra gården</h2>
+                  <p class="muted admin-col-sub" id="newsSummaryStats">Henter nyheder...</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="newNewsBtn">
+                  + Ny nyhed
+                </button>
+              </div>
+
+              <div class="admin-seed-box" id="seedNewsBox" hidden>
+                <div>
+                  <h3>Ingen nyheder i databasen endnu</h3>
+                  <p class="muted">
+                    Indlæs de 3 nuværende eksempelnyheder med ét klik, så forsiden og nyhedssiden er fyldt ud.
+                  </p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="seedNewsBtn">
+                  Indlæs nuværende eksempeldata
+                </button>
+              </div>
+
+              <div class="admin-item-list" id="adminNewsList"></div>
+            </div>
+
+            <!-- Formular: Opret / redigér nyhed -->
+            <div class="admin-form-col">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2 id="newsFormTitle">Opret ny nyhed</h2>
+                  <button class="btn-link" type="button" id="newsCancelEditBtn" hidden>
+                    Annuller
+                  </button>
+                </div>
+
+                <form id="newsForm" novalidate>
+                  <input type="hidden" id="newsId" />
+
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="newsDate">Dato *</label>
+                      <input id="newsDate" type="date" required />
+                    </div>
+                    <div class="form-row">
+                      <label for="newsCategory">Kategori</label>
+                      <input
+                        id="newsCategory"
+                        type="text"
+                        maxlength="60"
+                        list="newsCategoryList"
+                        placeholder="Fx Gården, Dyrskue, Naturpleje"
+                      />
+                      <datalist id="newsCategoryList">
+                        <option value="Gården"></option>
+                        <option value="Dyrskue"></option>
+                        <option value="Naturpleje"></option>
+                        <option value="Avl"></option>
+                      </datalist>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="newsTitle">Overskrift *</label>
+                    <input id="newsTitle" type="text" maxlength="180" placeholder="Fx Foråret er kommet til engene" required />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="newsExcerpt">Kort uddrag (til forside og oversigt)</label>
+                    <textarea id="newsExcerpt" rows="2" maxlength="600" placeholder="En kort appetitvækker på 1-2 sætninger..."></textarea>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="newsContent">Fuld artikeltekst (til læse-vinduet) *</label>
+                    <textarea
+                      id="newsContent"
+                      rows="6"
+                      maxlength="15000"
+                      placeholder="Skriv hele nyheden her. Brug linjeskift mellem afsnit."
+                      required
+                    ></textarea>
+                    <span class="admin-field-help">Hvert linjeskift vises som et nyt afsnit i artiklen.</span>
+                  </div>
+
+                  <!-- Valgfrit billedupload -->
+                  <div class="form-row">
+                    <label for="newsImageFile">Billede (valgfrit)</label>
+                    <div class="admin-upload-box">
+                      <div class="admin-upload-preview" id="newsPreviewWrap" hidden>
+                        <img id="newsPreviewImg" alt="Forhåndsvisning af nyhedsbillede" />
+                        <button type="button" class="admin-remove-img" id="newsRemoveImgBtn">
+                          Fjern billede
+                        </button>
+                      </div>
+
+                      <div class="admin-upload-controls">
+                        <label class="btn btn-sm admin-upload-btn" for="newsImageFile">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                          </svg>
+                          Vælg billede (valgfrit)
+                        </label>
+                        <input id="newsImageFile" type="file" accept="image/*" hidden />
+                        <span class="admin-upload-status" id="newsUploadStatus" aria-live="polite"></span>
+                      </div>
+                      <input id="newsImageUrl" type="hidden" />
+                    </div>
+                  </div>
+
+                  <div class="admin-form-actions">
+                    <button class="btn btn-primary btn-full" id="newsSubmitBtn" type="submit">
+                      Gem nyhed
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== FANE 3: KALENDER ==================== -->
+        <section
+          class="admin-panel"
+          id="panel-events"
+          role="tabpanel"
+          aria-labelledby="tabBtn-events"
+          hidden
+        >
+          <div class="admin-workspace">
+            <!-- Liste over begivenheder -->
+            <div class="admin-list-col">
+              <div class="admin-col-head">
+                <div>
+                  <h2>Kommende begivenheder</h2>
+                  <p class="muted admin-col-sub" id="eventsSummaryStats">Henter kalender...</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="newEventBtn">
+                  + Ny dato
+                </button>
+              </div>
+
+              <div class="admin-seed-box" id="seedEventsBox" hidden>
+                <div>
+                  <h3>Ingen begivenheder i kalenderen endnu</h3>
+                  <p class="muted">
+                    Indlæs de 3 eksempelbegivenheder med ét klik for at se kalenderen i aktion på nyhedssiden.
+                  </p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="seedEventsBtn">
+                  Indlæs nuværende eksempeldata
+                </button>
+              </div>
+
+              <div class="admin-item-list" id="adminEventsList"></div>
+            </div>
+
+            <!-- Formular: Opret / redigér begivenhed -->
+            <div class="admin-form-col">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2 id="eventFormTitle">Opret ny begivenhed</h2>
+                  <button class="btn-link" type="button" id="eventCancelEditBtn" hidden>
+                    Annuller
+                  </button>
+                </div>
+
+                <form id="eventForm" novalidate>
+                  <input type="hidden" id="eventId" />
+
+                  <div class="form-row">
+                    <label for="eventDate">Dato *</label>
+                    <input id="eventDate" type="date" required />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="eventTitle">Titel *</label>
+                    <input id="eventTitle" type="text" maxlength="180" placeholder="Fx Åbent hus på gården" required />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="eventDescription">Kort beskrivelse / sted</label>
+                    <textarea
+                      id="eventDescription"
+                      rows="3"
+                      maxlength="600"
+                      placeholder="Fx Ørnhøj · Mød dyrene og hør om naturpleje"
+                    ></textarea>
+                  </div>
+
+                  <div class="admin-form-actions">
+                    <button class="btn btn-primary btn-full" id="eventSubmitBtn" type="submit">
+                      Gem begivenhed
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,1002 @@
+// ==========================================================
+// Damsgaard Galloway — Frontend-logik med Firestore (v11 CDN)
+// ==========================================================
+
+import {
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+import {
+  db,
+  escapeHtml,
+  safeImageUrl,
+  formatDanishDate,
+  parseEventDateParts
+} from "./firebase-config.js";
+
+let animals = [];
+let news = [];
+let events = [];
+let currentAnimalFilter = "alle";
+let revealObserver = null;
+let refreshNavIndicatorFn = null;
+
+// ---------- Hjælpefunktion til kontakt-URL ----------
+function buildContactUrl(emne = "", besked = "") {
+  const params = new URLSearchParams();
+  if (emne) params.set("emne", emne);
+  if (besked) params.set("besked", besked);
+  const qs = params.toString();
+  return qs ? `kontakt.html?${qs}` : "kontakt.html";
+}
+
+function getTimestampMillis(ts) {
+  if (!ts) return 0;
+  if (typeof ts.toMillis === "function") return ts.toMillis();
+  if (typeof ts.seconds === "number") return ts.seconds * 1000;
+  return 0;
+}
+
+// ---------- Markér aktivt menupunkt automatisk ----------
+function markActiveNavigation() {
+  const path = window.location.pathname;
+  const rawFile = path.split("/").pop();
+  const normalized = !rawFile || rawFile === "/" ? "index.html" : rawFile.toLowerCase();
+  const currentPage = normalized.endsWith(".html") ? normalized : `${normalized}.html`;
+
+  document.querySelectorAll(".desktop-nav a, .drawer-nav a").forEach((link) => {
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("tel:")) {
+      return;
+    }
+    const targetPage = href.split("#")[0].split("?")[0].toLowerCase() || "index.html";
+    if (targetPage === currentPage) {
+      link.classList.add("is-active");
+      link.setAttribute("aria-current", "page");
+    }
+  });
+}
+
+markActiveNavigation();
+
+// ---------- Glidende "floating pill"-indikator i topmenuen ----------
+function initNavIndicator() {
+  const desktopNav = document.querySelector(".desktop-nav");
+  if (!desktopNav) return;
+
+  const navLinks = Array.from(desktopNav.querySelectorAll("a:not(.btn)"));
+  if (!navLinks.length) return;
+
+  const indicator = document.createElement("span");
+  indicator.className = "nav-indicator";
+  indicator.setAttribute("aria-hidden", "true");
+  desktopNav.prepend(indicator);
+  desktopNav.classList.add("has-indicator");
+
+  const activeLink = navLinks.find((link) => link.classList.contains("is-active"));
+
+  function moveIndicator(target, instant = false) {
+    if (!target) {
+      indicator.classList.remove("is-ready");
+      return;
+    }
+    const navRect = desktopNav.getBoundingClientRect();
+    const linkRect = target.getBoundingClientRect();
+    if (!linkRect.width) return;
+
+    if (instant) {
+      indicator.style.transition = "none";
+    }
+    indicator.style.width = `${linkRect.width}px`;
+    indicator.style.transform = `translate3d(${linkRect.left - navRect.left}px, -50%, 0)`;
+    indicator.classList.add("is-ready");
+
+    if (instant) {
+      indicator.offsetHeight; // tving reflow før transition genaktiveres
+      indicator.style.transition = "";
+    }
+  }
+
+  refreshNavIndicatorFn = () => {
+    if (activeLink && !indicator.classList.contains("is-hovering")) {
+      moveIndicator(activeLink, true);
+    }
+  };
+
+  if (activeLink) {
+    requestAnimationFrame(() => moveIndicator(activeLink, true));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => moveIndicator(activeLink, true));
+    }
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener("mouseenter", () => {
+      indicator.classList.add("is-hovering");
+      moveIndicator(link);
+    });
+    link.addEventListener("focus", () => {
+      indicator.classList.add("is-hovering");
+      moveIndicator(link);
+    });
+  });
+
+  desktopNav.addEventListener("mouseleave", () => {
+    indicator.classList.remove("is-hovering");
+    if (activeLink) {
+      moveIndicator(activeLink);
+    } else {
+      indicator.classList.remove("is-ready");
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (activeLink) moveIndicator(activeLink, true);
+  });
+}
+
+initNavIndicator();
+
+// ---------- Loading- & tom-tilstand ----------
+function createLoadingMarkup(label = "Henter indhold...") {
+  return `
+    <div class="loading-state" role="status" aria-live="polite">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <span>${escapeHtml(label)}</span>
+    </div>
+  `;
+}
+
+function createEmptySaleMarkup() {
+  const waitlistUrl = buildContactUrl(
+    "Venteliste på Galloway-dyr",
+    "Hej Damsgaard Galloway,\n\nJeg vil meget gerne skrives op på ventelisten, når der kommer nye dyr til salg."
+  );
+  return `
+    <div class="empty-state">
+      <p class="eyebrow">Ingen dyr til salg lige nu</p>
+      <h3>Alle vores salgsdyr har fundet nye hjem</h3>
+      <p>
+        Lige nu har vi ingen dyr sat til salg, men vi får løbende nye kalve og ungdyr.
+        Skriv dig gerne på vores venteliste, så giver vi besked, så snart et passende dyr bliver ledigt.
+      </p>
+      <a href="${escapeHtml(waitlistUrl)}" class="btn btn-primary">Kom på venteliste</a>
+    </div>
+  `;
+}
+
+// ---------- Opdater "Til salg"-tæller i menuen ----------
+function updateSaleBadges() {
+  const saleCount = animals.filter((a) => Boolean(a.forSale)).length;
+  const headerSaleCount = document.getElementById("headerSaleCount");
+  const mobileSaleCount = document.getElementById("mobileSaleCount");
+
+  [headerSaleCount, mobileSaleCount].forEach((badge) => {
+    if (!badge) return;
+    if (saleCount > 0) {
+      badge.textContent = String(saleCount);
+      badge.hidden = false;
+    } else {
+      badge.textContent = "";
+      badge.hidden = true;
+    }
+  });
+
+  if (refreshNavIndicatorFn) {
+    requestAnimationFrame(refreshNavIndicatorFn);
+  }
+}
+
+// ---------- Byg dyrekort ----------
+function createAnimalCard(animal) {
+  const imgUrl = safeImageUrl(animal.image);
+  const name = escapeHtml(animal.name);
+  const type = escapeHtml(animal.type);
+  const color = escapeHtml(animal.color);
+  const summary = escapeHtml(animal.summary);
+  const statusText = escapeHtml(animal.status || (animal.forSale ? "Til salg" : "Avlsdyr"));
+  const priceText = escapeHtml(animal.price || (animal.forSale ? "Pris efter aftale" : "Ikke til salg"));
+  const metaParts = [type, color].filter(Boolean).join(" · ");
+
+  const thumbMedia = imgUrl
+    ? `<img src="${escapeHtml(imgUrl)}" alt="${name}${color ? ` — ${color}` : ""}" loading="lazy" />`
+    : `<div class="animal-thumb-placeholder" aria-hidden="true">
+         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+           <rect x="3" y="5" width="18" height="14" rx="2" />
+           <circle cx="8.5" cy="10.5" r="1.5" />
+           <path d="m21 15-5-5L5 21" />
+         </svg>
+       </div>`;
+
+  return `
+    <article class="animal-card">
+      <div class="animal-thumb">
+        ${thumbMedia}
+        <span class="status-chip ${animal.forSale ? "is-sale" : ""}">
+          ${statusText}
+        </span>
+      </div>
+      <div class="animal-body">
+        <h3>${name}</h3>
+        ${metaParts ? `<p class="animal-meta">${metaParts}</p>` : ""}
+        ${summary ? `<p>${summary}</p>` : ""}
+        <div class="animal-foot">
+          <span class="animal-price">${priceText}</span>
+          <button class="btn-link" type="button" data-open-animal="${escapeHtml(animal.id)}">
+            Se detaljer <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+// ---------- Render: Forside (salgsdyr), dyr.html og til-salg.html ----------
+const homeSaleGrid = document.getElementById("homeSaleGrid");
+const animalGrid = document.getElementById("animalGrid");
+const saleGrid = document.getElementById("saleGrid");
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+function renderHomeSaleGrid() {
+  if (!homeSaleGrid) return;
+  const featuredForSale = animals.filter((a) => Boolean(a.forSale)).slice(0, 3);
+  if (featuredForSale.length > 0) {
+    homeSaleGrid.classList.add("animal-grid");
+    homeSaleGrid.innerHTML = featuredForSale.map(createAnimalCard).join("");
+  } else {
+    homeSaleGrid.classList.remove("animal-grid");
+    homeSaleGrid.innerHTML = createEmptySaleMarkup();
+  }
+  initScrollReveal(homeSaleGrid);
+}
+
+function renderAnimals(filter = currentAnimalFilter) {
+  currentAnimalFilter = filter;
+  if (!animalGrid) return;
+
+  if (animals.length === 0) {
+    animalGrid.classList.remove("animal-grid");
+    animalGrid.innerHTML = `
+      <div class="empty-state">
+        <p class="eyebrow">Besætning</p>
+        <h3>Ingen dyr oprettet endnu</h3>
+        <p>Vores besætningsoversigt bliver opdateret løbende. Kontakt os gerne, hvis du vil høre om vores dyr.</p>
+        <a href="kontakt.html" class="btn btn-primary">Kontakt gården</a>
+      </div>
+    `;
+    initScrollReveal(animalGrid);
+    return;
+  }
+
+  const filtered = animals.filter((animal) => {
+    if (filter === "alle") return true;
+    return animal.category === filter;
+  });
+
+  if (filtered.length === 0) {
+    animalGrid.classList.remove("animal-grid");
+    animalGrid.innerHTML = `
+      <div class="empty-state">
+        <h3>Ingen dyr i denne kategori lige nu</h3>
+        <p>Prøv at vælge et andet filter for at se resten af besætningen.</p>
+      </div>
+    `;
+    initScrollReveal(animalGrid);
+    return;
+  }
+
+  animalGrid.classList.add("animal-grid");
+  animalGrid.innerHTML = filtered.map(createAnimalCard).join("");
+  initScrollReveal(animalGrid);
+}
+
+function renderSaleGrid() {
+  if (!saleGrid) return;
+  const saleAnimals = animals.filter((a) => Boolean(a.forSale));
+  if (saleAnimals.length > 0) {
+    saleGrid.classList.add("animal-grid");
+    saleGrid.innerHTML = saleAnimals.map(createAnimalCard).join("");
+  } else {
+    saleGrid.classList.remove("animal-grid");
+    saleGrid.innerHTML = createEmptySaleMarkup();
+  }
+  initScrollReveal(saleGrid);
+}
+
+if (animalGrid) {
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter;
+      filterButtons.forEach((b) => {
+        const active = b.dataset.filter === filter;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+      renderAnimals(filter);
+    });
+  });
+}
+
+// ---------- Render: Nyheder (index.html og nyheder.html) ----------
+const homeNewsGrid = document.getElementById("homeNewsGrid");
+const newsList = document.getElementById("newsList");
+
+function renderHomeNewsGrid() {
+  if (!homeNewsGrid) return;
+  if (news.length === 0) {
+    homeNewsGrid.classList.remove("news-grid-home");
+    homeNewsGrid.innerHTML = `
+      <div class="empty-state">
+        <p class="eyebrow">Nyheder</p>
+        <h3>Ingen nyheder endnu</h3>
+        <p>Her deler vi nyt fra engene, dyrskuer og livet på Damsgaard Galloway. Kig snart forbi igen.</p>
+      </div>
+    `;
+    initScrollReveal(homeNewsGrid);
+    return;
+  }
+
+  homeNewsGrid.classList.add("news-grid-home");
+  homeNewsGrid.innerHTML = news
+    .slice(0, 2)
+    .map((post) => {
+      const dateLabel = escapeHtml(formatDanishDate(post.date));
+      const categoryHtml = post.category
+        ? `<span class="news-cat-tag">${escapeHtml(post.category)}</span>`
+        : "";
+      return `
+        <article class="news-card-box" data-open-news="${escapeHtml(post.id)}">
+          <div class="news-meta-row">
+            <time datetime="${escapeHtml(post.date)}">${dateLabel}</time>
+            ${categoryHtml}
+          </div>
+          <h3>${escapeHtml(post.title)}</h3>
+          <p>${escapeHtml(post.excerpt)}</p>
+          <div class="news-card-foot">
+            <button class="btn-link" type="button" data-open-news="${escapeHtml(post.id)}">
+              Læs hele nyheden <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  initScrollReveal(homeNewsGrid);
+}
+
+function renderNewsList() {
+  if (!newsList) return;
+  if (news.length === 0) {
+    newsList.innerHTML = `
+      <div class="empty-state">
+        <p class="eyebrow">Seneste nyt</p>
+        <h3>Ingen nyheder endnu</h3>
+        <p>Vi deler løbende fortællinger fra gården, dyrskuer og naturplejen. Kig gerne forbi igen snart.</p>
+      </div>
+    `;
+    initScrollReveal(newsList);
+    return;
+  }
+
+  const [featured, ...rest] = news;
+  const featuredImg = safeImageUrl(featured.image);
+  const featuredDate = escapeHtml(formatDanishDate(featured.date));
+  const featuredHtml = `
+    <article class="news-featured reveal${featuredImg ? "" : " news-featured-no-media"}" data-open-news="${escapeHtml(featured.id)}">
+      ${
+        featuredImg
+          ? `<div class="news-featured-media"><img src="${escapeHtml(featuredImg)}" alt="${escapeHtml(featured.title)}" /></div>`
+          : ""
+      }
+      <div class="news-featured-body">
+        <div class="news-meta-row">
+          <time datetime="${escapeHtml(featured.date)}">${featuredDate}</time>
+          ${featured.category ? `<span class="news-cat-tag">${escapeHtml(featured.category)}</span>` : ""}
+        </div>
+        <h3>${escapeHtml(featured.title)}</h3>
+        <p>${escapeHtml(featured.excerpt)}</p>
+        <div>
+          <button class="btn btn-primary btn-sm" type="button" data-open-news="${escapeHtml(featured.id)}">
+            Læs hele nyheden <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+
+  const gridHtml =
+    rest.length > 0
+      ? `<div class="news-magazine-grid">
+          ${rest
+            .map((post) => {
+              const postImg = safeImageUrl(post.image);
+              const postDate = escapeHtml(formatDanishDate(post.date));
+              return `
+                <article class="news-mag-card" data-open-news="${escapeHtml(post.id)}">
+                  ${
+                    postImg
+                      ? `<div class="news-mag-thumb"><img src="${escapeHtml(postImg)}" alt="${escapeHtml(post.title)}" loading="lazy" /></div>`
+                      : ""
+                  }
+                  <div class="news-mag-body">
+                    <div class="news-meta-row">
+                      <time datetime="${escapeHtml(post.date)}">${postDate}</time>
+                      ${post.category ? `<span class="news-cat-tag">${escapeHtml(post.category)}</span>` : ""}
+                    </div>
+                    <h3>${escapeHtml(post.title)}</h3>
+                    <p>${escapeHtml(post.excerpt)}</p>
+                    <div class="news-card-foot">
+                      <button class="btn-link" type="button" data-open-news="${escapeHtml(post.id)}">
+                        Læs hele nyheden <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>`
+      : "";
+
+  newsList.innerHTML = featuredHtml + gridHtml;
+  initScrollReveal(newsList);
+}
+
+// ---------- Render: Kalender (nyheder.html) ----------
+const eventList = document.getElementById("eventList");
+
+function renderEvents() {
+  if (!eventList) return;
+  if (events.length === 0) {
+    eventList.innerHTML = `
+      <li class="event-empty">
+        <div>
+          <h3>Ingen kommende datoer i kalenderen lige nu</h3>
+          <p class="muted">Vi opdaterer løbende med åbent hus, dyrskuer og naturvandringer gennem sæsonen.</p>
+        </div>
+      </li>
+    `;
+    return;
+  }
+
+  eventList.innerHTML = events
+    .map((ev) => {
+      const { day, month } = parseEventDateParts(ev.date);
+      return `
+        <li>
+          <div class="event-date" aria-label="${escapeHtml(formatDanishDate(ev.date))}">
+            <strong>${escapeHtml(day)}</strong>
+            <span>${escapeHtml(month)}</span>
+          </div>
+          <div>
+            <h3>${escapeHtml(ev.title)}</h3>
+            ${ev.description ? `<p class="muted">${escapeHtml(ev.description)}</p>` : ""}
+          </div>
+        </li>
+      `;
+    })
+    .join("");
+
+  initScrollReveal(eventList);
+}
+
+// ---------- Hent data fra Firestore ----------
+async function fetchAnimals() {
+  const snap = await getDocs(collection(db, "animals"));
+  const list = snap.docs.map((docSnap) => ({
+    id: docSnap.id,
+    ...docSnap.data()
+  }));
+
+  list.sort((a, b) => {
+    const timeDiff = getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt);
+    if (timeDiff !== 0) return timeDiff;
+    return String(a.name || "").localeCompare(String(b.name || ""), "da");
+  });
+
+  animals = list;
+  updateSaleBadges();
+  renderHomeSaleGrid();
+  renderAnimals(currentAnimalFilter);
+  renderSaleGrid();
+}
+
+async function fetchNews() {
+  const snap = await getDocs(collection(db, "news"));
+  const list = snap.docs.map((docSnap) => ({
+    id: docSnap.id,
+    ...docSnap.data()
+  }));
+
+  list.sort((a, b) => {
+    const dateDiff = String(b.date || "").localeCompare(String(a.date || ""));
+    if (dateDiff !== 0) return dateDiff;
+    return getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt);
+  });
+
+  news = list;
+  renderHomeNewsGrid();
+  renderNewsList();
+}
+
+async function fetchEvents() {
+  const snap = await getDocs(collection(db, "events"));
+  const list = snap.docs.map((docSnap) => ({
+    id: docSnap.id,
+    ...docSnap.data()
+  }));
+
+  list.sort((a, b) => {
+    const dateDiff = String(a.date || "").localeCompare(String(b.date || ""));
+    if (dateDiff !== 0) return dateDiff;
+    return String(a.title || "").localeCompare(String(b.title || ""), "da");
+  });
+
+  events = list;
+  renderEvents();
+}
+
+function showLoadError(container, label) {
+  if (!container) return;
+  container.classList.remove("animal-grid", "news-grid-home");
+  container.innerHTML = `
+    <div class="empty-state">
+      <p class="eyebrow">Midlertidig fejl</p>
+      <h3>Kunne ikke hente ${escapeHtml(label)} lige nu</h3>
+      <p>Prøv gerne at genindlæse siden om et øjeblik, eller kontakt os direkte.</p>
+    </div>
+  `;
+  initScrollReveal(container);
+}
+
+async function loadDynamicContent() {
+  // Vis diskret loading-tilstand mens Firestore svarer
+  if (homeSaleGrid) {
+    homeSaleGrid.classList.remove("animal-grid");
+    homeSaleGrid.innerHTML = createLoadingMarkup("Henter dyr til salg...");
+  }
+  if (animalGrid) {
+    animalGrid.classList.remove("animal-grid");
+    animalGrid.innerHTML = createLoadingMarkup("Henter besætningen...");
+  }
+  if (saleGrid) {
+    saleGrid.classList.remove("animal-grid");
+    saleGrid.innerHTML = createLoadingMarkup("Henter dyr til salg...");
+  }
+  if (homeNewsGrid) {
+    homeNewsGrid.classList.remove("news-grid-home");
+    homeNewsGrid.innerHTML = createLoadingMarkup("Henter seneste nyheder...");
+  }
+  if (newsList) {
+    newsList.innerHTML = createLoadingMarkup("Henter nyheder...");
+  }
+  if (eventList) {
+    eventList.innerHTML = `<li class="event-empty">${createLoadingMarkup("Henter kalender...")}</li>`;
+  }
+
+  const tasks = [];
+
+  // Dyr hentes på alle sider (opdaterer også "Til salg"-badgen i topmenuen)
+  tasks.push(
+    fetchAnimals().catch((err) => {
+      console.error("Fejl ved hentning af animals fra Firestore:", err);
+      updateSaleBadges();
+      showLoadError(homeSaleGrid, "dyr til salg");
+      showLoadError(animalGrid, "besætningen");
+      showLoadError(saleGrid, "dyr til salg");
+    })
+  );
+
+  if (homeNewsGrid || newsList) {
+    tasks.push(
+      fetchNews().catch((err) => {
+        console.error("Fejl ved hentning af news fra Firestore:", err);
+        showLoadError(homeNewsGrid, "nyheder");
+        showLoadError(newsList, "nyheder");
+      })
+    );
+  }
+
+  if (eventList) {
+    tasks.push(
+      fetchEvents().catch((err) => {
+        console.error("Fejl ved hentning af events fra Firestore:", err);
+        if (eventList) {
+          eventList.innerHTML = `
+            <li class="event-empty">
+              <div>
+                <h3>Kunne ikke hente kalenderen lige nu</h3>
+                <p class="muted">Prøv gerne at genindlæse siden om et øjeblik.</p>
+              </div>
+            </li>
+          `;
+        }
+      })
+    );
+  }
+
+  await Promise.all(tasks);
+}
+
+// ---------- Pop-up for nyheder ----------
+const newsModal = document.getElementById("newsModal");
+
+function openNewsModal(id) {
+  if (!newsModal) return;
+  const post = news.find((item) => item.id === id);
+  if (!post) return;
+
+  const imgEl = document.getElementById("newsModalImg");
+  const dateEl = document.getElementById("newsModalDate");
+  const titleEl = document.getElementById("newsModalTitle");
+  const contentEl = document.getElementById("newsModalContent");
+
+  const imgUrl = safeImageUrl(post.image);
+  if (imgEl) {
+    if (imgUrl) {
+      imgEl.src = imgUrl;
+      imgEl.alt = post.title || "";
+      imgEl.hidden = false;
+    } else {
+      imgEl.removeAttribute("src");
+      imgEl.alt = "";
+      imgEl.hidden = true;
+    }
+  }
+  if (dateEl) dateEl.textContent = formatDanishDate(post.date);
+  if (titleEl) titleEl.textContent = post.title || "";
+  if (contentEl) {
+    const paragraphs = Array.isArray(post.content)
+      ? post.content.map((p) => String(p ?? "").trim()).filter(Boolean)
+      : String(post.content ?? "")
+          .split(/\r?\n+/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+    contentEl.innerHTML = paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+  }
+
+  newsModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeNewsModal() {
+  if (!newsModal || newsModal.hidden) return;
+  newsModal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+if (newsModal) {
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-open-news]");
+    if (trigger) openNewsModal(trigger.dataset.openNews);
+  });
+
+  const newsModalClose = document.getElementById("newsModalClose");
+  const newsModalCancelBtn = document.getElementById("newsModalCancelBtn");
+
+  if (newsModalClose) newsModalClose.addEventListener("click", closeNewsModal);
+  if (newsModalCancelBtn) newsModalCancelBtn.addEventListener("click", closeNewsModal);
+
+  newsModal.addEventListener("click", (e) => {
+    if (e.target === newsModal) closeNewsModal();
+  });
+}
+
+// ---------- Pop-up for dyredetaljer ----------
+const animalModal = document.getElementById("animalModal");
+let selectedAnimal = null;
+
+function openAnimalModal(id) {
+  if (!animalModal) return;
+  const animal = animals.find((item) => item.id === id);
+  if (!animal) return;
+  selectedAnimal = animal;
+
+  const modalImg = document.getElementById("modalImg");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalType = document.getElementById("modalType");
+  const modalStatus = document.getElementById("modalStatus");
+  const modalMeta = document.getElementById("modalMeta");
+  const modalDesc = document.getElementById("modalDesc");
+
+  const imgUrl = safeImageUrl(animal.image);
+  if (modalImg) {
+    if (imgUrl) {
+      modalImg.src = imgUrl;
+      modalImg.alt = `${animal.name || ""}${animal.color ? ` — ${animal.color}` : ""}`;
+      modalImg.hidden = false;
+    } else {
+      modalImg.removeAttribute("src");
+      modalImg.alt = "";
+      modalImg.hidden = true;
+    }
+  }
+  if (modalTitle) modalTitle.textContent = animal.name || "";
+  if (modalType) {
+    const typeLabel = animal.type || (animal.category === "tyr" ? "Tyr" : "Kvie / ko");
+    modalType.textContent = typeLabel;
+  }
+  if (modalStatus) {
+    const statusLabel = animal.status || (animal.forSale ? "Til salg" : "Avlsdyr");
+    modalStatus.textContent = statusLabel;
+    modalStatus.classList.toggle("tag-sale", Boolean(animal.forSale));
+  }
+  if (modalMeta) {
+    const metaParts = [];
+    if (animal.color) metaParts.push(`Farve: ${animal.color}`);
+    if (animal.born) metaParts.push(`Født: ${animal.born}`);
+    const priceLabel = animal.price || (animal.forSale ? "Pris efter aftale" : "Ikke til salg");
+    if (priceLabel) metaParts.push(priceLabel);
+    modalMeta.textContent = metaParts.join(" · ");
+  }
+  if (modalDesc) {
+    modalDesc.textContent = animal.details || animal.summary || "";
+  }
+
+  animalModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeAnimalModal() {
+  if (!animalModal || animalModal.hidden) return;
+  animalModal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+if (animalModal) {
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-open-animal]");
+    if (trigger) openAnimalModal(trigger.dataset.openAnimal);
+  });
+
+  const modalClose = document.getElementById("modalClose");
+  const modalCancelBtn = document.getElementById("modalCancelBtn");
+  const modalInquireBtn = document.getElementById("modalInquireBtn");
+
+  if (modalClose) modalClose.addEventListener("click", closeAnimalModal);
+  if (modalCancelBtn) modalCancelBtn.addEventListener("click", closeAnimalModal);
+
+  animalModal.addEventListener("click", (e) => {
+    if (e.target === animalModal) closeAnimalModal();
+  });
+
+  if (modalInquireBtn) {
+    modalInquireBtn.addEventListener("click", () => {
+      if (!selectedAnimal) return;
+      const meta = [selectedAnimal.type, selectedAnimal.color].filter(Boolean).join(", ");
+      const url = buildContactUrl(
+        `Forespørgsel om ${selectedAnimal.name}`,
+        `Hej Damsgaard Galloway,\n\nJeg vil gerne høre mere om ${selectedAnimal.name}${meta ? ` (${meta})` : ""}.`
+      );
+      window.location.href = url;
+    });
+  }
+}
+
+// ---------- Kontaktformular & URL-parametre (kontakt.html) ----------
+const contactForm = document.getElementById("contactForm");
+if (contactForm) {
+  const subjectInput = document.getElementById("senderSubject");
+  const messageInput = document.getElementById("senderMessage");
+  const nameInput = document.getElementById("senderName");
+  const emailInput = document.getElementById("senderEmail");
+  const formFeedback = document.getElementById("formFeedback");
+  const prefillNote = document.getElementById("formPrefillNote");
+
+  const params = new URLSearchParams(window.location.search);
+  const emneParam = params.get("emne");
+  const beskedParam = params.get("besked");
+
+  if (emneParam && subjectInput) {
+    subjectInput.value = emneParam;
+  }
+  if (beskedParam && messageInput) {
+    messageInput.value = beskedParam;
+  }
+  if ((emneParam || beskedParam) && prefillNote) {
+    prefillNote.hidden = false;
+    prefillNote.textContent = emneParam
+      ? `Formularen er forudfyldt med emnet "${emneParam}". Udfyld blot dine kontaktoplysninger og tilpas beskeden.`
+      : "Formularen er forudfyldt ud fra dit valg. Udfyld blot dine kontaktoplysninger.";
+  }
+
+  contactForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = nameInput ? nameInput.value.trim() : "";
+    const email = emailInput ? emailInput.value.trim() : "";
+    const message = messageInput ? messageInput.value.trim() : "";
+
+    if (!name || !email || !message) {
+      if (formFeedback) {
+        formFeedback.hidden = false;
+        formFeedback.classList.add("is-error");
+        formFeedback.textContent = "Udfyld venligst navn, e-mail og besked før du sender.";
+      }
+      return;
+    }
+
+    if (formFeedback) {
+      formFeedback.hidden = false;
+      formFeedback.classList.remove("is-error");
+      formFeedback.textContent = `Tak, ${name}! (Demo-tilstand: Din besked blev ikke sendt rigtigt endnu, fordi vi ikke har koblet e-mail på siden.)`;
+    }
+    contactForm.reset();
+    if (prefillNote) prefillNote.hidden = true;
+  });
+}
+
+// ---------- Mobilmenu ----------
+const menuToggle = document.getElementById("menuToggle");
+const mobileDrawer = document.getElementById("mobileDrawer");
+const drawerBackdrop = document.getElementById("drawerBackdrop");
+const drawerClose = document.getElementById("drawerClose");
+
+function openDrawer() {
+  if (!mobileDrawer || !drawerBackdrop || !menuToggle) return;
+  mobileDrawer.hidden = false;
+  drawerBackdrop.hidden = false;
+  requestAnimationFrame(() => {
+    mobileDrawer.classList.add("is-open");
+    drawerBackdrop.classList.add("is-open");
+  });
+  menuToggle.setAttribute("aria-expanded", "true");
+  document.body.style.overflow = "hidden";
+}
+
+function closeDrawer() {
+  if (!mobileDrawer || mobileDrawer.hidden) return;
+  mobileDrawer.classList.remove("is-open");
+  if (drawerBackdrop) drawerBackdrop.classList.remove("is-open");
+  if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+  document.body.style.overflow = "";
+  setTimeout(() => {
+    if (!mobileDrawer.classList.contains("is-open")) {
+      mobileDrawer.hidden = true;
+      if (drawerBackdrop) drawerBackdrop.hidden = true;
+    }
+  }, 340);
+}
+
+if (menuToggle && mobileDrawer && drawerBackdrop) {
+  menuToggle.addEventListener("click", openDrawer);
+  if (drawerClose) drawerClose.addEventListener("click", closeDrawer);
+  drawerBackdrop.addEventListener("click", closeDrawer);
+  mobileDrawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeDrawer);
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeDrawer();
+    closeAnimalModal();
+    closeNewsModal();
+  }
+});
+
+// ---------- Header-skygge, læse-progress & "Til toppen"-knap ----------
+const siteHeader = document.getElementById("siteHeader");
+const toTop = document.getElementById("toTop");
+let scrollProgressBar = null;
+
+if (siteHeader) {
+  scrollProgressBar = document.createElement("div");
+  scrollProgressBar.className = "scroll-progress";
+  scrollProgressBar.setAttribute("aria-hidden", "true");
+  siteHeader.appendChild(scrollProgressBar);
+}
+
+function updateScrollUI() {
+  const y = window.scrollY;
+  if (siteHeader) siteHeader.classList.toggle("is-scrolled", y > 20);
+  if (toTop) toTop.hidden = y < 480;
+  if (scrollProgressBar) {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? Math.min(Math.max(y / docHeight, 0), 1) : 0;
+    scrollProgressBar.style.transform = `scaleX(${progress})`;
+  }
+}
+
+if (siteHeader || toTop) {
+  window.addEventListener("scroll", updateScrollUI, { passive: true });
+  updateScrollUI();
+}
+
+if (toTop) {
+  toTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+// ---------- Scroll-animationer (IntersectionObserver m. stagger) ----------
+function initScrollReveal(scope = document) {
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const staggerGrids =
+    scope.matches &&
+    scope.matches(
+      ".animal-grid, .feature-grid, .teaser-grid, .press-grid, .news-grid-home, .news-magazine-grid"
+    )
+      ? [scope]
+      : Array.from(
+          scope.querySelectorAll(
+            ".animal-grid, .feature-grid, .teaser-grid, .press-grid, .news-grid-home, .news-magazine-grid"
+          )
+        );
+
+  staggerGrids.forEach((grid) => {
+    Array.from(grid.children).forEach((child, index) => {
+      child.classList.add("reveal");
+      child.style.setProperty("--reveal-delay", `${Math.min(index, 4) * 90}ms`);
+    });
+  });
+
+  const singleSelectors = [
+    ".split-copy",
+    ".editorial-frame",
+    ".section-head",
+    ".callout-bar",
+    ".highlight-panel",
+    ".calendar-panel",
+    ".contact-info",
+    ".contact-form",
+    ".empty-state",
+    ".faq-list"
+  ].join(", ");
+
+  scope.querySelectorAll(singleSelectors).forEach((el) => {
+    // Undgå at skjule indhold i første sektion lige under page-hero over folden
+    const parentSection = el.closest(".section");
+    if (
+      parentSection &&
+      parentSection.previousElementSibling &&
+      parentSection.previousElementSibling.classList.contains("page-hero")
+    ) {
+      el.classList.remove("reveal");
+      return;
+    }
+    el.classList.add("reveal");
+  });
+
+  const targets = scope.querySelectorAll(".reveal:not(.is-visible)");
+  if (!targets.length) return;
+
+  if (prefersReduced || !("IntersectionObserver" in window)) {
+    targets.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.03,
+        rootMargin: "0px 0px 40px 0px"
+      }
+    );
+  }
+
+  const viewportH = window.innerHeight || document.documentElement.clientHeight;
+  targets.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < viewportH * 0.96) {
+      el.classList.add("is-visible");
+    } else {
+      revealObserver.observe(el);
+    }
+  });
+}
+
+initScrollReveal(document);
+loadDynamicContent();

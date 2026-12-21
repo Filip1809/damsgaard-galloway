@@ -1,0 +1,1083 @@
+// ==========================================================
+// Damsgaard Galloway — Admin-panel (Firebase Auth + Firestore + Cloudinary)
+// ==========================================================
+
+import {
+  getAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  collection,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+import {
+  app,
+  db,
+  escapeHtml,
+  safeImageUrl,
+  formatDanishDate,
+  parseEventDateParts,
+  uploadToCloudinary
+} from "./firebase-config.js";
+
+import { SEED_ANIMALS, SEED_NEWS, SEED_EVENTS } from "./seed-data.js";
+
+const auth = getAuth(app);
+
+// ---------- State ----------
+let animals = [];
+let news = [];
+let events = [];
+let activeTab = "animals";
+let noticeTimer = null;
+let animalUploading = false;
+let newsUploading = false;
+
+// ---------- DOM: Auth & shell ----------
+const adminBoot = document.getElementById("adminBoot");
+const adminAuthView = document.getElementById("adminAuthView");
+const adminAppView = document.getElementById("adminAppView");
+const adminUserEmail = document.getElementById("adminUserEmail");
+const adminNotice = document.getElementById("adminNotice");
+const loginForm = document.getElementById("loginForm");
+const loginEmail = document.getElementById("loginEmail");
+const loginPassword = document.getElementById("loginPassword");
+const loginError = document.getElementById("loginError");
+const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+
+// ---------- DOM: Tabs ----------
+const tabButtons = document.querySelectorAll(".admin-tab");
+const tabPanels = {
+  animals: document.getElementById("panel-animals"),
+  news: document.getElementById("panel-news"),
+  events: document.getElementById("panel-events")
+};
+const countAnimals = document.getElementById("countAnimals");
+const countNews = document.getElementById("countNews");
+const countEvents = document.getElementById("countEvents");
+
+// ---------- DOM: Animals ----------
+const animalSummaryStats = document.getElementById("animalSummaryStats");
+const seedAnimalsBox = document.getElementById("seedAnimalsBox");
+const seedAnimalsBtn = document.getElementById("seedAnimalsBtn");
+const adminAnimalsList = document.getElementById("adminAnimalsList");
+const newAnimalBtn = document.getElementById("newAnimalBtn");
+const animalForm = document.getElementById("animalForm");
+const animalFormTitle = document.getElementById("animalFormTitle");
+const animalCancelEditBtn = document.getElementById("animalCancelEditBtn");
+const animalIdInput = document.getElementById("animalId");
+const animalNameInput = document.getElementById("animalName");
+const animalCategoryInput = document.getElementById("animalCategory");
+const animalTypeInput = document.getElementById("animalType");
+const animalColorInput = document.getElementById("animalColor");
+const animalBornInput = document.getElementById("animalBorn");
+const animalForSaleInput = document.getElementById("animalForSale");
+const animalStatusInput = document.getElementById("animalStatus");
+const animalPriceInput = document.getElementById("animalPrice");
+const animalImageFile = document.getElementById("animalImageFile");
+const animalImageUrl = document.getElementById("animalImageUrl");
+const animalPreviewWrap = document.getElementById("animalPreviewWrap");
+const animalPreviewImg = document.getElementById("animalPreviewImg");
+const animalRemoveImgBtn = document.getElementById("animalRemoveImgBtn");
+const animalUploadStatus = document.getElementById("animalUploadStatus");
+const animalSummaryInput = document.getElementById("animalSummary");
+const animalDetailsInput = document.getElementById("animalDetails");
+const animalSubmitBtn = document.getElementById("animalSubmitBtn");
+
+// ---------- DOM: News ----------
+const newsSummaryStats = document.getElementById("newsSummaryStats");
+const seedNewsBox = document.getElementById("seedNewsBox");
+const seedNewsBtn = document.getElementById("seedNewsBtn");
+const adminNewsList = document.getElementById("adminNewsList");
+const newNewsBtn = document.getElementById("newNewsBtn");
+const newsForm = document.getElementById("newsForm");
+const newsFormTitle = document.getElementById("newsFormTitle");
+const newsCancelEditBtn = document.getElementById("newsCancelEditBtn");
+const newsIdInput = document.getElementById("newsId");
+const newsDateInput = document.getElementById("newsDate");
+const newsCategoryInput = document.getElementById("newsCategory");
+const newsTitleInput = document.getElementById("newsTitle");
+const newsExcerptInput = document.getElementById("newsExcerpt");
+const newsContentInput = document.getElementById("newsContent");
+const newsImageFile = document.getElementById("newsImageFile");
+const newsImageUrl = document.getElementById("newsImageUrl");
+const newsPreviewWrap = document.getElementById("newsPreviewWrap");
+const newsPreviewImg = document.getElementById("newsPreviewImg");
+const newsRemoveImgBtn = document.getElementById("newsRemoveImgBtn");
+const newsUploadStatus = document.getElementById("newsUploadStatus");
+const newsSubmitBtn = document.getElementById("newsSubmitBtn");
+
+// ---------- DOM: Events ----------
+const eventsSummaryStats = document.getElementById("eventsSummaryStats");
+const seedEventsBox = document.getElementById("seedEventsBox");
+const seedEventsBtn = document.getElementById("seedEventsBtn");
+const adminEventsList = document.getElementById("adminEventsList");
+const newEventBtn = document.getElementById("newEventBtn");
+const eventForm = document.getElementById("eventForm");
+const eventFormTitle = document.getElementById("eventFormTitle");
+const eventCancelEditBtn = document.getElementById("eventCancelEditBtn");
+const eventIdInput = document.getElementById("eventId");
+const eventDateInput = document.getElementById("eventDate");
+const eventTitleInput = document.getElementById("eventTitle");
+const eventDescriptionInput = document.getElementById("eventDescription");
+const eventSubmitBtn = document.getElementById("eventSubmitBtn");
+
+// ---------- Hjælpefunktioner ----------
+function todayIsoDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getTimestampMillis(ts) {
+  if (!ts) return 0;
+  if (typeof ts.toMillis === "function") return ts.toMillis();
+  if (typeof ts.seconds === "number") return ts.seconds * 1000;
+  return 0;
+}
+
+function showNotice(message, type = "success") {
+  if (!adminNotice) return;
+  clearTimeout(noticeTimer);
+  adminNotice.textContent = message;
+  adminNotice.className = `admin-notice ${type === "error" ? "is-error" : "is-success"}`;
+  adminNotice.hidden = false;
+
+  noticeTimer = setTimeout(() => {
+    adminNotice.hidden = true;
+  }, 5500);
+}
+
+function translateAuthError(code) {
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/wrong-password":
+    case "auth/user-not-found":
+      return "Forkert e-mail eller adgangskode. Prøv igen.";
+    case "auth/invalid-email":
+      return "Indtast venligst en gyldig e-mailadresse.";
+    case "auth/too-many-requests":
+      return "For mange mislykkede forsøg. Vent et par minutter og prøv igen.";
+    case "auth/network-request-failed":
+      return "Ingen forbindelse til serveren. Tjek din internetforbindelse.";
+    case "auth/user-disabled":
+      return "Denne brugerkonto er deaktiveret.";
+    default:
+      return "Kunne ikke logge ind. Tjek dine oplysninger og prøv igen.";
+  }
+}
+
+function translateFirestoreError(err) {
+  const code = err?.code || "";
+  if (code === "permission-denied") {
+    return "Adgang nægtet af Firestore-reglerne. Tjek at sikkerhedsreglerne er offentliggjort i Firebase Console.";
+  }
+  if (code === "unavailable") {
+    return "Kunne ikke få forbindelse til Firestore. Tjek internetforbindelsen og prøv igen.";
+  }
+  return err?.message || "Der opstod en uventet fejl ved gemning.";
+}
+
+// ---------- Faner ----------
+function switchTab(tabName) {
+  activeTab = tabName;
+  tabButtons.forEach((btn) => {
+    const isSelected = btn.dataset.tab === tabName;
+    btn.classList.toggle("is-active", isSelected);
+    btn.setAttribute("aria-selected", String(isSelected));
+  });
+  Object.entries(tabPanels).forEach(([key, panel]) => {
+    if (panel) panel.hidden = key !== tabName;
+  });
+}
+
+tabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+// ---------- Auth-flow ----------
+onAuthStateChanged(auth, async (user) => {
+  if (adminBoot) adminBoot.hidden = true;
+
+  if (user) {
+    if (adminAuthView) adminAuthView.hidden = true;
+    if (adminAppView) adminAppView.hidden = false;
+    if (adminUserEmail) adminUserEmail.textContent = user.email || "";
+    resetAnimalForm();
+    resetNewsForm();
+    resetEventForm();
+    await loadAllCollections();
+  } else {
+    if (adminAppView) adminAppView.hidden = true;
+    if (adminAuthView) adminAuthView.hidden = false;
+    if (loginError) loginError.hidden = true;
+  }
+});
+
+if (loginForm) {
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = loginEmail.value.trim();
+    const password = loginPassword.value;
+
+    if (!email || !password) {
+      loginError.textContent = "Indtast både e-mail og adgangskode.";
+      loginError.hidden = false;
+      return;
+    }
+
+    loginError.hidden = true;
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = "Logger ind...";
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      loginForm.reset();
+    } catch (err) {
+      loginError.textContent = translateAuthError(err?.code);
+      loginError.hidden = false;
+    } finally {
+      loginSubmitBtn.disabled = false;
+      loginSubmitBtn.innerHTML = 'Log ind <span class="btn-arrow" aria-hidden="true">&rarr;</span>';
+    }
+  });
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      showNotice("Kunne ikke logge ud lige nu.", "error");
+    }
+  });
+}
+
+// ---------- Indlæs alle 3 collections ----------
+async function loadAllCollections() {
+  await Promise.all([loadAnimals(), loadNews(), loadEvents()]);
+}
+
+// ==========================================================
+// FANE 1: VORES DYR / TIL SALG
+// ==========================================================
+function updateAnimalPreview(url) {
+  const safe = safeImageUrl(url);
+  animalImageUrl.value = safe;
+  if (safe) {
+    animalPreviewImg.src = safe;
+    animalPreviewWrap.hidden = false;
+  } else {
+    animalPreviewImg.removeAttribute("src");
+    animalPreviewWrap.hidden = true;
+  }
+}
+
+function resetAnimalForm() {
+  animalForm.reset();
+  animalIdInput.value = "";
+  animalCategoryInput.value = "kvie-ko";
+  animalForSaleInput.checked = false;
+  animalStatusInput.value = "Avlsdyr";
+  animalPriceInput.value = "Ikke til salg";
+  updateAnimalPreview("");
+  animalUploadStatus.textContent = "";
+  animalFormTitle.textContent = "Opret nyt dyr";
+  animalSubmitBtn.textContent = "Gem dyr";
+  animalCancelEditBtn.hidden = true;
+}
+
+animalForSaleInput.addEventListener("change", () => {
+  const isSale = animalForSaleInput.checked;
+  const curStatus = animalStatusInput.value.trim();
+  const curPrice = animalPriceInput.value.trim();
+
+  if (isSale) {
+    if (!curStatus || curStatus === "Avlsdyr") animalStatusInput.value = "Til salg";
+    if (!curPrice || curPrice === "Ikke til salg") animalPriceInput.value = "Pris efter aftale";
+  } else {
+    if (!curStatus || curStatus === "Til salg") animalStatusInput.value = "Avlsdyr";
+    if (!curPrice || curPrice === "Pris efter aftale") animalPriceInput.value = "Ikke til salg";
+  }
+});
+
+animalImageFile.addEventListener("change", async () => {
+  const file = animalImageFile.files?.[0];
+  if (!file) return;
+
+  animalUploading = true;
+  animalSubmitBtn.disabled = true;
+  animalUploadStatus.textContent = "Uploader billede til Cloudinary...";
+  animalUploadStatus.className = "admin-upload-status is-loading";
+
+  try {
+    const url = await uploadToCloudinary(file);
+    updateAnimalPreview(url);
+    animalUploadStatus.textContent = "Billede uploadet og optimeret.";
+    animalUploadStatus.className = "admin-upload-status is-ok";
+  } catch (err) {
+    animalUploadStatus.textContent = err.message || "Upload fejlede.";
+    animalUploadStatus.className = "admin-upload-status is-error";
+  } finally {
+    animalUploading = false;
+    animalSubmitBtn.disabled = false;
+    animalImageFile.value = "";
+  }
+});
+
+animalRemoveImgBtn.addEventListener("click", () => {
+  updateAnimalPreview("");
+  animalUploadStatus.textContent = "";
+});
+
+newAnimalBtn.addEventListener("click", () => {
+  resetAnimalForm();
+  animalNameInput.focus();
+  animalForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+animalCancelEditBtn.addEventListener("click", resetAnimalForm);
+
+async function loadAnimals() {
+  adminAnimalsList.innerHTML = `<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Henter dyr...</span></div>`;
+  try {
+    const snap = await getDocs(collection(db, "animals"));
+    animals = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const diff = getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt);
+        if (diff !== 0) return diff;
+        return String(a.name || "").localeCompare(String(b.name || ""), "da");
+      });
+    renderAdminAnimals();
+  } catch (err) {
+    console.error(err);
+    adminAnimalsList.innerHTML = `<p class="form-feedback is-error">${escapeHtml(translateFirestoreError(err))}</p>`;
+  }
+}
+
+function renderAdminAnimals() {
+  const total = animals.length;
+  const forSaleCount = animals.filter((a) => Boolean(a.forSale)).length;
+  countAnimals.textContent = String(total);
+  animalSummaryStats.textContent =
+    total === 0
+      ? "Ingen dyr oprettet endnu"
+      : `${total} dyr i alt · ${forSaleCount} til salg`;
+
+  seedAnimalsBox.hidden = total > 0;
+
+  if (total === 0) {
+    adminAnimalsList.innerHTML = "";
+    return;
+  }
+
+  adminAnimalsList.innerHTML = animals
+    .map((animal) => {
+      const imgUrl = safeImageUrl(animal.image);
+      const categoryLabel = animal.category === "tyr" ? "Tyr" : "Kvie / ko";
+      const meta = [categoryLabel, animal.type, animal.color, animal.born].filter(Boolean).join(" · ");
+      const thumb = imgUrl
+        ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(animal.name)}" />`
+        : `<span class="admin-thumb-empty" aria-hidden="true">
+             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+               <rect x="3" y="5" width="18" height="14" rx="2" />
+               <circle cx="8.5" cy="10.5" r="1.5" />
+               <path d="m21 15-5-5L5 21" />
+             </svg>
+           </span>`;
+
+      return `
+        <article class="admin-row-card" data-animal-id="${escapeHtml(animal.id)}">
+          <div class="admin-row-thumb">${thumb}</div>
+          <div class="admin-row-body">
+            <div class="admin-row-top">
+              <h3>${escapeHtml(animal.name)}</h3>
+              <span class="admin-pill ${animal.forSale ? "is-sale" : ""}">
+                ${escapeHtml(animal.status || (animal.forSale ? "Til salg" : "Avlsdyr"))}
+              </span>
+            </div>
+            ${meta ? `<p class="admin-row-meta">${escapeHtml(meta)}</p>` : ""}
+            ${animal.price ? `<p class="admin-row-sub">${escapeHtml(animal.price)}</p>` : ""}
+
+            <div class="admin-row-controls">
+              <label class="admin-inline-switch">
+                <input
+                  type="checkbox"
+                  class="admin-switch-input"
+                  data-toggle-sale="${escapeHtml(animal.id)}"
+                  ${animal.forSale ? "checked" : ""}
+                />
+                <span class="admin-switch-track" aria-hidden="true"></span>
+                <span>Til salg</span>
+              </label>
+
+              <div class="admin-row-btns">
+                <button class="btn-link" type="button" data-edit-animal="${escapeHtml(animal.id)}">
+                  Redigér
+                </button>
+                <button class="btn-link admin-btn-danger" type="button" data-delete-animal="${escapeHtml(animal.id)}">
+                  Slet
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+adminAnimalsList.addEventListener("change", async (e) => {
+  const toggle = e.target.closest("[data-toggle-sale]");
+  if (!toggle) return;
+
+  const id = toggle.dataset.toggleSale;
+  const animal = animals.find((a) => a.id === id);
+  if (!animal) return;
+
+  const nextForSale = toggle.checked;
+  const curStatus = String(animal.status || "").trim();
+  const curPrice = String(animal.price || "").trim();
+
+  const nextStatus = nextForSale
+    ? !curStatus || curStatus === "Avlsdyr"
+      ? "Til salg"
+      : curStatus
+    : !curStatus || curStatus === "Til salg"
+      ? "Avlsdyr"
+      : curStatus;
+
+  const nextPrice = nextForSale
+    ? !curPrice || curPrice === "Ikke til salg"
+      ? "Pris efter aftale"
+      : curPrice
+    : !curPrice || curPrice === "Pris efter aftale"
+      ? "Ikke til salg"
+      : curPrice;
+
+  toggle.disabled = true;
+  try {
+    await updateDoc(doc(db, "animals", id), {
+      forSale: nextForSale,
+      status: nextStatus,
+      price: nextPrice,
+      updatedAt: serverTimestamp()
+    });
+    animal.forSale = nextForSale;
+    animal.status = nextStatus;
+    animal.price = nextPrice;
+    renderAdminAnimals();
+    if (animalIdInput.value === id) {
+      animalForSaleInput.checked = nextForSale;
+      animalStatusInput.value = nextStatus;
+      animalPriceInput.value = nextPrice;
+    }
+    showNotice(
+      nextForSale
+        ? `"${animal.name}" er nu sat til salg.`
+        : `"${animal.name}" er taget af salgslisten.`
+    );
+  } catch (err) {
+    console.error(err);
+    toggle.checked = !nextForSale;
+    showNotice(translateFirestoreError(err), "error");
+  } finally {
+    toggle.disabled = false;
+  }
+});
+
+adminAnimalsList.addEventListener("click", async (e) => {
+  const editBtn = e.target.closest("[data-edit-animal]");
+  if (editBtn) {
+    const animal = animals.find((a) => a.id === editBtn.dataset.editAnimal);
+    if (!animal) return;
+    animalIdInput.value = animal.id;
+    animalNameInput.value = animal.name || "";
+    animalCategoryInput.value = animal.category === "tyr" ? "tyr" : "kvie-ko";
+    animalTypeInput.value = animal.type || "";
+    animalColorInput.value = animal.color || "";
+    animalBornInput.value = animal.born || "";
+    animalForSaleInput.checked = Boolean(animal.forSale);
+    animalStatusInput.value = animal.status || (animal.forSale ? "Til salg" : "Avlsdyr");
+    animalPriceInput.value = animal.price || (animal.forSale ? "Pris efter aftale" : "Ikke til salg");
+    updateAnimalPreview(animal.image || "");
+    animalSummaryInput.value = animal.summary || "";
+    animalDetailsInput.value = animal.details || "";
+    animalUploadStatus.textContent = "";
+    animalFormTitle.textContent = `Redigér: ${animal.name}`;
+    animalSubmitBtn.textContent = "Gem ændringer";
+    animalCancelEditBtn.hidden = false;
+    animalForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const deleteBtn = e.target.closest("[data-delete-animal]");
+  if (deleteBtn) {
+    const id = deleteBtn.dataset.deleteAnimal;
+    const animal = animals.find((a) => a.id === id);
+    if (!animal) return;
+    if (!window.confirm(`Er du sikker på, at du vil slette "${animal.name}"?`)) return;
+
+    deleteBtn.disabled = true;
+    try {
+      await deleteDoc(doc(db, "animals", id));
+      if (animalIdInput.value === id) resetAnimalForm();
+      await loadAnimals();
+      showNotice(`"${animal.name}" blev slettet.`);
+    } catch (err) {
+      console.error(err);
+      showNotice(translateFirestoreError(err), "error");
+    } finally {
+      deleteBtn.disabled = false;
+    }
+  }
+});
+
+animalForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (animalUploading) {
+    showNotice("Vent et øjeblik til billedupload er færdig.", "error");
+    return;
+  }
+
+  const name = animalNameInput.value.trim();
+  const category = animalCategoryInput.value === "tyr" ? "tyr" : "kvie-ko";
+  if (!name) {
+    showNotice("Indtast venligst et navn på dyret.", "error");
+    animalNameInput.focus();
+    return;
+  }
+
+  const forSale = Boolean(animalForSaleInput.checked);
+  const payload = {
+    name,
+    type: animalTypeInput.value.trim(),
+    category,
+    color: animalColorInput.value.trim(),
+    born: animalBornInput.value.trim(),
+    status: animalStatusInput.value.trim() || (forSale ? "Til salg" : "Avlsdyr"),
+    forSale,
+    price: animalPriceInput.value.trim() || (forSale ? "Pris efter aftale" : "Ikke til salg"),
+    image: safeImageUrl(animalImageUrl.value),
+    summary: animalSummaryInput.value.trim(),
+    details: animalDetailsInput.value.trim(),
+    updatedAt: serverTimestamp()
+  };
+
+  const existingId = animalIdInput.value;
+  animalSubmitBtn.disabled = true;
+  animalSubmitBtn.textContent = "Gemmer...";
+
+  try {
+    if (existingId) {
+      await updateDoc(doc(db, "animals", existingId), payload);
+      showNotice(`"${name}" blev opdateret.`);
+    } else {
+      await addDoc(collection(db, "animals"), {
+        ...payload,
+        createdAt: serverTimestamp()
+      });
+      showNotice(`"${name}" blev oprettet.`);
+    }
+    resetAnimalForm();
+    await loadAnimals();
+  } catch (err) {
+    console.error(err);
+    showNotice(translateFirestoreError(err), "error");
+  } finally {
+    animalSubmitBtn.disabled = false;
+    animalSubmitBtn.textContent = animalIdInput.value ? "Gem ændringer" : "Gem dyr";
+  }
+});
+
+seedAnimalsBtn.addEventListener("click", async () => {
+  seedAnimalsBtn.disabled = true;
+  seedAnimalsBtn.textContent = "Indlæser...";
+  try {
+    for (const item of SEED_ANIMALS) {
+      await addDoc(collection(db, "animals"), {
+        ...item,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    await loadAnimals();
+    showNotice("Eksempeldyr er nu indlæst i Firestore.");
+  } catch (err) {
+    console.error(err);
+    showNotice(translateFirestoreError(err), "error");
+  } finally {
+    seedAnimalsBtn.disabled = false;
+    seedAnimalsBtn.textContent = "Indlæs nuværende eksempeldata";
+  }
+});
+
+// ==========================================================
+// FANE 2: NYHEDER
+// ==========================================================
+function updateNewsPreview(url) {
+  const safe = safeImageUrl(url);
+  newsImageUrl.value = safe;
+  if (safe) {
+    newsPreviewImg.src = safe;
+    newsPreviewWrap.hidden = false;
+  } else {
+    newsPreviewImg.removeAttribute("src");
+    newsPreviewWrap.hidden = true;
+  }
+}
+
+function resetNewsForm() {
+  newsForm.reset();
+  newsIdInput.value = "";
+  newsDateInput.value = todayIsoDate();
+  updateNewsPreview("");
+  newsUploadStatus.textContent = "";
+  newsFormTitle.textContent = "Opret ny nyhed";
+  newsSubmitBtn.textContent = "Gem nyhed";
+  newsCancelEditBtn.hidden = true;
+}
+
+newsImageFile.addEventListener("change", async () => {
+  const file = newsImageFile.files?.[0];
+  if (!file) return;
+
+  newsUploading = true;
+  newsSubmitBtn.disabled = true;
+  newsUploadStatus.textContent = "Uploader billede til Cloudinary...";
+  newsUploadStatus.className = "admin-upload-status is-loading";
+
+  try {
+    const url = await uploadToCloudinary(file);
+    updateNewsPreview(url);
+    newsUploadStatus.textContent = "Billede uploadet og optimeret.";
+    newsUploadStatus.className = "admin-upload-status is-ok";
+  } catch (err) {
+    newsUploadStatus.textContent = err.message || "Upload fejlede.";
+    newsUploadStatus.className = "admin-upload-status is-error";
+  } finally {
+    newsUploading = false;
+    newsSubmitBtn.disabled = false;
+    newsImageFile.value = "";
+  }
+});
+
+newsRemoveImgBtn.addEventListener("click", () => {
+  updateNewsPreview("");
+  newsUploadStatus.textContent = "";
+});
+
+newNewsBtn.addEventListener("click", () => {
+  resetNewsForm();
+  newsTitleInput.focus();
+  newsForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+newsCancelEditBtn.addEventListener("click", resetNewsForm);
+
+async function loadNews() {
+  adminNewsList.innerHTML = `<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Henter nyheder...</span></div>`;
+  try {
+    const snap = await getDocs(collection(db, "news"));
+    news = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const diff = String(b.date || "").localeCompare(String(a.date || ""));
+        if (diff !== 0) return diff;
+        return getTimestampMillis(b.createdAt) - getTimestampMillis(a.createdAt);
+      });
+    renderAdminNews();
+  } catch (err) {
+    console.error(err);
+    adminNewsList.innerHTML = `<p class="form-feedback is-error">${escapeHtml(translateFirestoreError(err))}</p>`;
+  }
+}
+
+function renderAdminNews() {
+  const total = news.length;
+  countNews.textContent = String(total);
+  newsSummaryStats.textContent =
+    total === 0
+      ? "Ingen nyheder oprettet endnu"
+      : `${total} ${total === 1 ? "nyhed" : "nyheder"} · nyeste vises øverst`;
+
+  seedNewsBox.hidden = total > 0;
+
+  if (total === 0) {
+    adminNewsList.innerHTML = "";
+    return;
+  }
+
+  adminNewsList.innerHTML = news
+    .map((post) => {
+      const imgUrl = safeImageUrl(post.image);
+      const thumb = imgUrl
+        ? `<div class="admin-row-thumb"><img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(post.title)}" /></div>`
+        : "";
+
+      return `
+        <article class="admin-row-card" data-news-id="${escapeHtml(post.id)}">
+          ${thumb}
+          <div class="admin-row-body">
+            <div class="admin-row-top">
+              <span class="admin-date-label">${escapeHtml(formatDanishDate(post.date))}</span>
+              ${post.category ? `<span class="news-cat-tag">${escapeHtml(post.category)}</span>` : ""}
+            </div>
+            <h3>${escapeHtml(post.title)}</h3>
+            ${post.excerpt ? `<p class="admin-row-meta">${escapeHtml(post.excerpt)}</p>` : ""}
+
+            <div class="admin-row-controls">
+              <span></span>
+              <div class="admin-row-btns">
+                <button class="btn-link" type="button" data-edit-news="${escapeHtml(post.id)}">
+                  Redigér
+                </button>
+                <button class="btn-link admin-btn-danger" type="button" data-delete-news="${escapeHtml(post.id)}">
+                  Slet
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+adminNewsList.addEventListener("click", async (e) => {
+  const editBtn = e.target.closest("[data-edit-news]");
+  if (editBtn) {
+    const post = news.find((n) => n.id === editBtn.dataset.editNews);
+    if (!post) return;
+    newsIdInput.value = post.id;
+    newsDateInput.value = post.date || todayIsoDate();
+    newsCategoryInput.value = post.category || "";
+    newsTitleInput.value = post.title || "";
+    newsExcerptInput.value = post.excerpt || "";
+    newsContentInput.value = Array.isArray(post.content)
+      ? post.content.join("\n\n")
+      : String(post.content || "");
+    updateNewsPreview(post.image || "");
+    newsUploadStatus.textContent = "";
+    newsFormTitle.textContent = "Redigér nyhed";
+    newsSubmitBtn.textContent = "Gem ændringer";
+    newsCancelEditBtn.hidden = false;
+    newsForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const deleteBtn = e.target.closest("[data-delete-news]");
+  if (deleteBtn) {
+    const id = deleteBtn.dataset.deleteNews;
+    const post = news.find((n) => n.id === id);
+    if (!post) return;
+    if (!window.confirm(`Er du sikker på, at du vil slette nyheden "${post.title}"?`)) return;
+
+    deleteBtn.disabled = true;
+    try {
+      await deleteDoc(doc(db, "news", id));
+      if (newsIdInput.value === id) resetNewsForm();
+      await loadNews();
+      showNotice("Nyheden blev slettet.");
+    } catch (err) {
+      console.error(err);
+      showNotice(translateFirestoreError(err), "error");
+    } finally {
+      deleteBtn.disabled = false;
+    }
+  }
+});
+
+newsForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (newsUploading) {
+    showNotice("Vent et øjeblik til billedupload er færdig.", "error");
+    return;
+  }
+
+  const date = newsDateInput.value.trim();
+  const title = newsTitleInput.value.trim();
+  const content = newsContentInput.value.trim();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    showNotice("Vælg en gyldig dato.", "error");
+    newsDateInput.focus();
+    return;
+  }
+  if (!title) {
+    showNotice("Indtast venligst en overskrift.", "error");
+    newsTitleInput.focus();
+    return;
+  }
+  if (!content) {
+    showNotice("Indtast venligst artikelteksten.", "error");
+    newsContentInput.focus();
+    return;
+  }
+
+  const payload = {
+    date,
+    category: newsCategoryInput.value.trim(),
+    title,
+    excerpt: newsExcerptInput.value.trim(),
+    content,
+    image: safeImageUrl(newsImageUrl.value),
+    updatedAt: serverTimestamp()
+  };
+
+  const existingId = newsIdInput.value;
+  newsSubmitBtn.disabled = true;
+  newsSubmitBtn.textContent = "Gemmer...";
+
+  try {
+    if (existingId) {
+      await updateDoc(doc(db, "news", existingId), payload);
+      showNotice("Nyheden blev opdateret.");
+    } else {
+      await addDoc(collection(db, "news"), {
+        ...payload,
+        createdAt: serverTimestamp()
+      });
+      showNotice("Nyheden blev udgivet.");
+    }
+    resetNewsForm();
+    await loadNews();
+  } catch (err) {
+    console.error(err);
+    showNotice(translateFirestoreError(err), "error");
+  } finally {
+    newsSubmitBtn.disabled = false;
+    newsSubmitBtn.textContent = newsIdInput.value ? "Gem ændringer" : "Gem nyhed";
+  }
+});
+
+seedNewsBtn.addEventListener("click", async () => {
+  seedNewsBtn.disabled = true;
+  seedNewsBtn.textContent = "Indlæser...";
+  try {
+    for (const item of SEED_NEWS) {
+      await addDoc(collection(db, "news"), {
+        ...item,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    await loadNews();
+    showNotice("Eksempelnyheder er nu indlæst i Firestore.");
+  } catch (err) {
+    console.error(err);
+    showNotice(translateFirestoreError(err), "error");
+  } finally {
+    seedNewsBtn.disabled = false;
+    seedNewsBtn.textContent = "Indlæs nuværende eksempeldata";
+  }
+});
+
+// ==========================================================
+// FANE 3: KALENDER / EVENTS
+// ==========================================================
+function resetEventForm() {
+  eventForm.reset();
+  eventIdInput.value = "";
+  eventDateInput.value = todayIsoDate();
+  eventFormTitle.textContent = "Opret ny begivenhed";
+  eventSubmitBtn.textContent = "Gem begivenhed";
+  eventCancelEditBtn.hidden = true;
+}
+
+newEventBtn.addEventListener("click", () => {
+  resetEventForm();
+  eventDateInput.focus();
+  eventForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+eventCancelEditBtn.addEventListener("click", resetEventForm);
+
+async function loadEvents() {
+  adminEventsList.innerHTML = `<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Henter kalender...</span></div>`;
+  try {
+    const snap = await getDocs(collection(db, "events"));
+    events = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const diff = String(a.date || "").localeCompare(String(b.date || ""));
+        if (diff !== 0) return diff;
+        return String(a.title || "").localeCompare(String(b.title || ""), "da");
+      });
+    renderAdminEvents();
+  } catch (err) {
+    console.error(err);
+    adminEventsList.innerHTML = `<p class="form-feedback is-error">${escapeHtml(translateFirestoreError(err))}</p>`;
+  }
+}
+
+function renderAdminEvents() {
+  const total = events.length;
+  countEvents.textContent = String(total);
+  eventsSummaryStats.textContent =
+    total === 0
+      ? "Ingen begivenheder i kalenderen endnu"
+      : `${total} ${total === 1 ? "begivenhed" : "begivenheder"} · sorteret kronologisk`;
+
+  seedEventsBox.hidden = total > 0;
+
+  if (total === 0) {
+    adminEventsList.innerHTML = "";
+    return;
+  }
+
+  adminEventsList.innerHTML = events
+    .map((ev) => {
+      const { day, month } = parseEventDateParts(ev.date);
+      return `
+        <article class="admin-row-card admin-row-event" data-event-id="${escapeHtml(ev.id)}">
+          <div class="event-date" aria-label="${escapeHtml(formatDanishDate(ev.date))}">
+            <strong>${escapeHtml(day)}</strong>
+            <span>${escapeHtml(month)}</span>
+          </div>
+          <div class="admin-row-body">
+            <div class="admin-row-top">
+              <h3>${escapeHtml(ev.title)}</h3>
+              <span class="admin-date-label">${escapeHtml(formatDanishDate(ev.date))}</span>
+            </div>
+            ${ev.description ? `<p class="admin-row-meta">${escapeHtml(ev.description)}</p>` : ""}
+
+            <div class="admin-row-controls">
+              <span></span>
+              <div class="admin-row-btns">
+                <button class="btn-link" type="button" data-edit-event="${escapeHtml(ev.id)}">
+                  Redigér
+                </button>
+                <button class="btn-link admin-btn-danger" type="button" data-delete-event="${escapeHtml(ev.id)}">
+                  Slet
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+adminEventsList.addEventListener("click", async (e) => {
+  const editBtn = e.target.closest("[data-edit-event]");
+  if (editBtn) {
+    const ev = events.find((item) => item.id === editBtn.dataset.editEvent);
+    if (!ev) return;
+    eventIdInput.value = ev.id;
+    eventDateInput.value = ev.date || todayIsoDate();
+    eventTitleInput.value = ev.title || "";
+    eventDescriptionInput.value = ev.description || "";
+    eventFormTitle.textContent = "Redigér begivenhed";
+    eventSubmitBtn.textContent = "Gem ændringer";
+    eventCancelEditBtn.hidden = false;
+    eventForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  const deleteBtn = e.target.closest("[data-delete-event]");
+  if (deleteBtn) {
+    const id = deleteBtn.dataset.deleteEvent;
+    const ev = events.find((item) => item.id === id);
+    if (!ev) return;
+    if (!window.confirm(`Er du sikker på, at du vil slette "${ev.title}" fra kalenderen?`)) return;
+
+    deleteBtn.disabled = true;
+    try {
+      await deleteDoc(doc(db, "events", id));
+      if (eventIdInput.value === id) resetEventForm();
+      await loadEvents();
+      showNotice("Begivenheden blev slettet.");
+    } catch (err) {
+      console.error(err);
+      showNotice(translateFirestoreError(err), "error");
+    } finally {
+      deleteBtn.disabled = false;
+    }
+  }
+});
+
+eventForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const date = eventDateInput.value.trim();
+  const title = eventTitleInput.value.trim();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    showNotice("Vælg en gyldig dato.", "error");
+    eventDateInput.focus();
+    return;
+  }
+  if (!title) {
+    showNotice("Indtast venligst en titel på begivenheden.", "error");
+    eventTitleInput.focus();
+    return;
+  }
+
+  const payload = {
+    date,
+    title,
+    description: eventDescriptionInput.value.trim(),
+    updatedAt: serverTimestamp()
+  };
+
+  const existingId = eventIdInput.value;
+  eventSubmitBtn.disabled = true;
+  eventSubmitBtn.textContent = "Gemmer...";
+
+  try {
+    if (existingId) {
+      await updateDoc(doc(db, "events", existingId), payload);
+      showNotice("Begivenheden blev opdateret.");
+    } else {
+      await addDoc(collection(db, "events"), {
+        ...payload,
+        createdAt: serverTimestamp()
+      });
+      showNotice("Begivenheden blev tilføjet kalenderen.");
+    }
+    resetEventForm();
+    await loadEvents();
+  } catch (err) {
+    console.error(err);
+    showNotice(translateFirestoreError(err), "error");
+  } finally {
+    eventSubmitBtn.disabled = false;
+    eventSubmitBtn.textContent = eventIdInput.value ? "Gem ændringer" : "Gem begivenhed";
+  }
+});
+
+seedEventsBtn.addEventListener("click", async () => {
+  seedEventsBtn.disabled = true;
+  seedEventsBtn.textContent = "Indlæser...";
+  try {
+    for (const item of SEED_EVENTS) {
+      await addDoc(collection(db, "events"), {
+        ...item,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    }
+    await loadEvents();
+    showNotice("Eksempelbegivenheder er nu indlæst i Firestore.");
+  } catch (err) {
+    console.error(err);
+    showNotice(translateFirestoreError(err), "error");
+  } finally {
+    seedEventsBtn.disabled = false;
+    seedEventsBtn.textContent = "Indlæs nuværende eksempeldata";
+  }
+});

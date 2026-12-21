@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naturpleje — Damsgaard Galloway</title>
+  <meta
+    name="description"
+    content="Læs om Damsgaard Galloways skånsomme naturpleje, afgræsning af §3-beskyttet natur, NaturTjek-projektet og Galloway-racens fordele i dansk naturforvaltning."
+  />
+  <link rel="icon" type="image/png" href="images/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Spring til hovedindhold</a>
+
+  <!-- Fast topmenu -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Damsgaard Galloway forside">
+        <span class="brand-logo-wrap">
+          <img class="brand-logo" src="images/logo.png" alt="Damsgaard Galloway logo" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Damsgaard</span>
+          <span class="brand-sub">Galloway · Ørnhøj</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Hovednavigation">
+        <a href="index.html">Forside</a>
+        <a href="om-os.html">Om os</a>
+        <a href="dyr.html">Vores dyr</a>
+        <a href="til-salg.html" class="nav-sale">
+          Til salg
+          <span class="sale-badge" id="headerSaleCount" hidden></span>
+        </a>
+        <a href="naturpleje.html">Naturpleje</a>
+        <a href="raadgivning.html">Rådgivning</a>
+        <a href="nyheder.html">Nyheder</a>
+        <a href="kontakt.html" class="btn btn-primary btn-sm">Kontakt</a>
+      </nav>
+
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Åbn menu"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobilmenu (drawer) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobilnavigation" hidden>
+    <div class="drawer-head">
+      <a href="index.html" class="brand-name">Damsgaard Galloway</a>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="Luk menu">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="index.html">Forside</a>
+      <a href="om-os.html">Om os</a>
+      <a href="dyr.html">Vores dyr</a>
+      <a href="til-salg.html">
+        Til salg <span class="sale-badge" id="mobileSaleCount" hidden></span>
+      </a>
+      <a href="naturpleje.html">Naturpleje</a>
+      <a href="raadgivning.html">Rådgivning</a>
+      <a href="nyheder.html">Nyheder</a>
+      <a href="kontakt.html" class="btn btn-primary">Kontakt</a>
+    </nav>
+    <div class="drawer-foot">
+      <p>Spåbækvej 1, 6973 Ørnhøj</p>
+      <p><a href="tel:+4552941405">+45 52 94 14 05</a></p>
+      <p><a href="mailto:damsgaard-galloway@outlook.dk">damsgaard-galloway@outlook.dk</a></p>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- Mørk skovgrøn underside-header -->
+    <section class="page-hero" style="--page-hero-bg: url('images/naturpleje.jpg')">
+      <div class="container page-hero-inner">
+        <div class="page-hero-copy">
+          <p class="eyebrow">Naturpleje &amp; biodiversitet</p>
+          <h1>Skånsom afgræsning af §3-beskyttet natur</h1>
+          <div class="page-hero-accent" aria-hidden="true"></div>
+          <p class="lead">
+            Vores Galloway-kreaturer arbejder hver dag som levende naturplejere på vestjyske
+            enge, heder og moser – til gavn for vilde blomster, insekter og et åbent landskab.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- §3-beskyttet natur & NaturTjek -->
+    <section class="section">
+      <div class="container split-grid">
+        <div class="split-copy">
+          <p class="eyebrow">§3-natur &amp; NaturTjek-projektet</p>
+          <h2>Afgræsning med omtanke – dokumenteret gennem NaturTjek</h2>
+          <p class="lead">
+            En stor del af vores arealer er <strong>§3-beskyttet natur</strong> som fugtige
+            enge, overdrev og hedeområder. Uden afgræsning gror disse arealer hurtigt til i
+            høje græsser og krat, som skygger for de lyskrævende urter og vilde blomster.
+          </p>
+          <p class="muted">
+            Vi deltager aktivt i <strong>NaturTjek-projektet</strong>, hvor naturtilstanden,
+            plantearter og levesteder følges tæt over tid. Den faglige opfølgning hjælper os
+            med at finjustere græsningstrykket, så både dyrevelfærd og biodiversitet løftes år for år.
+          </p>
+
+          <ul class="editorial-list">
+            <li>
+              <span class="list-accent" aria-hidden="true">01</span>
+              <div>
+                <strong>Lysåbne enge &amp; blomsterrigdom</strong>
+                <p class="muted">
+                  Dyrenes selektive og rolige græsning skaber en mosaik af lavt og højt græs,
+                  hvor sjældne engplanter, sommerfugle og vilde bier finder levesteder.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="list-accent" aria-hidden="true">02</span>
+              <div>
+                <strong>NaturTjek-projektet i praksis</strong>
+                <p class="muted">
+                  Løbende registrering af indikatorarter giver et konkret billede af, hvordan
+                  afgræsningen styrker naturen på de enkelte skifter.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="list-accent" aria-hidden="true">03</span>
+              <div>
+                <strong>Helårsbalance uden unødigt slid</strong>
+                <p class="muted">
+                  Vi tilpasser flokkens størrelse til årstiden og jordbundens bæreevne, så
+                  sårbare mose- og engarealer plejes skånsomt.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <figure class="editorial-frame">
+          <img
+            src="images/naturpleje.jpg"
+            alt="Hvid Galloway i høje vilde engblomster og græs foran skovbryn"
+          />
+          <figcaption>
+            Naturpleje i højt enggræs og vilde blomster.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Galloway-racens fordele i afgræsning (mørkegrøn kontrastsektion) -->
+    <section class="section section-dark">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Derfor vælger vi Galloway</p>
+            <h2>Galloway-racens unikke fordele i naturpleje</h2>
+            <p class="muted section-intro">
+              En af verdens ældste kødkvægsracer – skabt til barskt vejr og næringsfattige naturarealer.
+            </p>
+          </div>
+          <a href="dyr.html" class="btn btn-primary-dark">
+            Mød vores besætning <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              </svg>
+            </span>
+            <h3>Dobbelt vinterfrakke</h3>
+            <p>
+              Galloway har en tæt underuld og lange dækhår, som isolerer effektivt mod regn,
+              blæst og frost. Det gør racen ideel til udendørs afgræsning i det danske klima.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+                <line x1="16" y1="8" x2="2" y2="22" />
+                <line x1="17.5" y1="15" x2="9" y2="15" />
+              </svg>
+            </span>
+            <h3>Letfodet &amp; skånsom</h3>
+            <p>
+              Med en moderat kropsvægt og brede, stærke klove slider Galloway langt mindre på
+              fugtige enge og sårbare §3-arealer end tungere kødkvægsracer.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+              </svg>
+            </span>
+            <h3>Nøjsom grovfoderæder</h3>
+            <p>
+              Dyrene trives på naturligt græs, urter, siv og let opvækst uden behov for kraftfoder –
+              og holder effektivt krat og tilgroning nede.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              </svg>
+            </span>
+            <h3>Naturligt hornløs &amp; rolig</h3>
+            <p>
+              Racen er genetisk hornløs og kendt for sit rolige sind, hvilket øger trygheden
+              på offentligt tilgængelige naturområder og ved håndtering.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 20h10" />
+                <path d="M10 20c5.5-2.5.8-6.4 3-10" />
+                <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z" />
+                <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+              </svg>
+            </span>
+            <h3>Lette kælvninger</h3>
+            <p>
+              Galloway-køer har stærke moderegenskaber og kælver let og naturligt på græs,
+              hvilket skaber robuste kalve fra første dag.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <span class="icon-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            </span>
+            <h3>Levende kulturlandskab</h3>
+            <p>
+              En rolig flok hvide og rød riggede Galloway giver liv til landskabet og vækker
+              begejstring hos både lokale og besøgende naturelskere.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Callout til naturpleje / dyr til afgræsning -->
+    <section class="section">
+      <div class="container">
+        <div class="callout-bar">
+          <div>
+            <h3>Skal du bruge rolige Galloway-dyr eller sparring om naturpleje?</h3>
+            <p class="muted">
+              Vi deler gerne vores erfaringer med afgræsning af §3-arealer og hjælper med at finde
+              de rette dyr til netop dine naturarealer.
+            </p>
+          </div>
+          <a
+            href="kontakt.html?emne=Naturpleje%20og%20afgr%C3%A6sning&besked=Hej%20Damsgaard%20Galloway%2C%0A%0AJeg%20vil%20gerne%20h%C3%B8re%20mere%20om%20naturpleje%20og%20afgr%C3%A6sning%20med%20Galloway."
+            class="btn btn-primary-dark"
+          >
+            Tag en snak om naturpleje <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dyb grøn footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a href="index.html" class="footer-logo-badge" aria-label="Damsgaard Galloway forside">
+            <img src="images/logo.png" alt="Damsgaard Galloway logo" class="footer-logo-img" />
+          </a>
+          <a href="index.html" class="brand-name footer-logo">Damsgaard Galloway</a>
+        </div>
+        <p>
+          Familieejet Galloway-avlsgård i Ørnhøj. Frank Lægsgaard Olesen, Mirjam Bertelsen &amp; Hannah.
+        </p>
+        <p class="footer-reg">CHR 77890 · BES 907089</p>
+      </div>
+
+      <div>
+        <h3>Sider</h3>
+        <ul class="footer-links">
+          <li><a href="index.html">Forside</a></li>
+          <li><a href="om-os.html">Om os</a></li>
+          <li><a href="dyr.html">Vores dyr</a></li>
+          <li><a href="til-salg.html">Til salg</a></li>
+          <li><a href="naturpleje.html">Naturpleje</a></li>
+          <li><a href="raadgivning.html">Rådgivning</a></li>
+          <li><a href="nyheder.html">Nyheder</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Kontakt</h3>
+        <ul class="footer-links">
+          <li>Spåbækvej 1, 6973 Ørnhøj</li>
+          <li><a href="tel:+4552941405">+45 52 94 14 05</a></li>
+          <li><a href="tel:+4540215622">+45 40 21 56 22</a></li>
+          <li><a href="mailto:damsgaard-galloway@outlook.dk">damsgaard-galloway@outlook.dk</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Følg gården</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.facebook.com/profile.php?id=100081909993234" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+          <li><a href="https://www.instagram.com/damsgaard_galloway" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@DamsgaardGalloway" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Damsgaard Galloway</span>
+      <a class="footer-admin-link" href="admin.html">Admin</a>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Til toppen" hidden>↑</button>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

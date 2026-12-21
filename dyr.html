@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vores dyr — Damsgaard Galloway</title>
+  <meta
+    name="description"
+    content="Se hele besætningen hos Damsgaard Galloway i Ørnhøj. Filtrer mellem alle dyr, kvier og køer samt tyre, og klik for detaljer."
+  />
+  <link rel="icon" type="image/png" href="images/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Spring til hovedindhold</a>
+
+  <!-- Fast topmenu -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Damsgaard Galloway forside">
+        <span class="brand-logo-wrap">
+          <img class="brand-logo" src="images/logo.png" alt="Damsgaard Galloway logo" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Damsgaard</span>
+          <span class="brand-sub">Galloway · Ørnhøj</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Hovednavigation">
+        <a href="index.html">Forside</a>
+        <a href="om-os.html">Om os</a>
+        <a href="dyr.html">Vores dyr</a>
+        <a href="til-salg.html" class="nav-sale">
+          Til salg
+          <span class="sale-badge" id="headerSaleCount" hidden></span>
+        </a>
+        <a href="naturpleje.html">Naturpleje</a>
+        <a href="raadgivning.html">Rådgivning</a>
+        <a href="nyheder.html">Nyheder</a>
+        <a href="kontakt.html" class="btn btn-primary btn-sm">Kontakt</a>
+      </nav>
+
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Åbn menu"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobilmenu (drawer) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobilnavigation" hidden>
+    <div class="drawer-head">
+      <a href="index.html" class="brand-name">Damsgaard Galloway</a>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="Luk menu">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="index.html">Forside</a>
+      <a href="om-os.html">Om os</a>
+      <a href="dyr.html">Vores dyr</a>
+      <a href="til-salg.html">
+        Til salg <span class="sale-badge" id="mobileSaleCount" hidden></span>
+      </a>
+      <a href="naturpleje.html">Naturpleje</a>
+      <a href="raadgivning.html">Rådgivning</a>
+      <a href="nyheder.html">Nyheder</a>
+      <a href="kontakt.html" class="btn btn-primary">Kontakt</a>
+    </nav>
+    <div class="drawer-foot">
+      <p>Spåbækvej 1, 6973 Ørnhøj</p>
+      <p><a href="tel:+4552941405">+45 52 94 14 05</a></p>
+      <p><a href="mailto:damsgaard-galloway@outlook.dk">damsgaard-galloway@outlook.dk</a></p>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <!-- Mørk skovgrøn underside-header -->
+    <section class="page-hero" style="--page-hero-bg: url('images/hero-galloway.jpg')">
+      <div class="container page-hero-inner">
+        <div class="page-hero-copy">
+          <p class="eyebrow">Besætningsoversigt</p>
+          <h1>Vores dyr</h1>
+          <div class="page-hero-accent" aria-hidden="true"></div>
+          <p class="lead">
+            Her kan du møde dyrene i vores Galloway-besætning – fra unge kalve til avlsdyr.
+            Klik på et dyr for at læse flere oplysninger eller sende en forespørgsel.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Besætning med filter -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Filtrer besætningen</p>
+            <h2>Alle dyr på gården</h2>
+            <p class="muted section-intro">
+              Leder du specifikt efter salgsdyr? Se <a href="til-salg.html" class="inline-link">Til salg-siden</a>.
+            </p>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filtrer dyr">
+            <button class="filter-btn is-active" type="button" data-filter="alle" role="tab" aria-selected="true">
+              Alle dyr
+            </button>
+            <button class="filter-btn" type="button" data-filter="kvie-ko" role="tab" aria-selected="false">
+              Kvier &amp; køer
+            </button>
+            <button class="filter-btn" type="button" data-filter="tyr" role="tab" aria-selected="false">
+              Tyre
+            </button>
+          </div>
+        </div>
+
+        <div class="animal-grid" id="animalGrid">
+          <!-- Udfyldes dynamisk fra script.js -->
+        </div>
+
+        <div class="callout-bar">
+          <div>
+            <h3>Leder du efter et bestemt dyr til avl eller naturpleje?</h3>
+            <p class="muted">
+              Vi deler løbende kommende kalve og dyr på venteliste. Skriv til os og fortæl, hvad du søger.
+            </p>
+          </div>
+          <a
+            href="kontakt.html?emne=Venteliste%20%2F%20foresp%C3%B8rgsel%20p%C3%A5%20dyr&besked=Hej%20Damsgaard%20Galloway%2C%0A%0AJeg%20vil%20gerne%20h%C3%B8re%20om%20kommende%20dyr%20og%20muligheden%20for%20at%20komme%20p%C3%A5%20venteliste."
+            class="btn btn-primary-dark"
+          >
+            Kom på venteliste <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dyb grøn footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-brand-head">
+          <a href="index.html" class="footer-logo-badge" aria-label="Damsgaard Galloway forside">
+            <img src="images/logo.png" alt="Damsgaard Galloway logo" class="footer-logo-img" />
+          </a>
+          <a href="index.html" class="brand-name footer-logo">Damsgaard Galloway</a>
+        </div>
+        <p>
+          Familieejet Galloway-avlsgård i Ørnhøj. Frank Lægsgaard Olesen, Mirjam Bertelsen &amp; Hannah.
+        </p>
+        <p class="footer-reg">CHR 77890 · BES 907089</p>
+      </div>
+
+      <div>
+        <h3>Sider</h3>
+        <ul class="footer-links">
+          <li><a href="index.html">Forside</a></li>
+          <li><a href="om-os.html">Om os</a></li>
+          <li><a href="dyr.html">Vores dyr</a></li>
+          <li><a href="til-salg.html">Til salg</a></li>
+          <li><a href="naturpleje.html">Naturpleje</a></li>
+          <li><a href="raadgivning.html">Rådgivning</a></li>
+          <li><a href="nyheder.html">Nyheder</a></li>
+          <li><a href="kontakt.html">Kontakt</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Kontakt</h3>
+        <ul class="footer-links">
+          <li>Spåbækvej 1, 6973 Ørnhøj</li>
+          <li><a href="tel:+4552941405">+45 52 94 14 05</a></li>
+          <li><a href="tel:+4540215622">+45 40 21 56 22</a></li>
+          <li><a href="mailto:damsgaard-galloway@outlook.dk">damsgaard-galloway@outlook.dk</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Følg gården</h3>
+        <ul class="footer-links">
+          <li><a href="https://www.facebook.com/profile.php?id=100081909993234" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+          <li><a href="https://www.instagram.com/damsgaard_galloway" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          <li><a href="https://www.youtube.com/@DamsgaardGalloway" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>&copy; 2026 Damsgaard Galloway</span>
+      <a class="footer-admin-link" href="admin.html">Admin</a>
+    </div>
+  </footer>
+
+  <!-- Pop-up når man klikker på et dyr -->
+  <div class="modal-backdrop" id="animalModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Luk vindue">&times;</button>
+      <img id="modalImg" alt="" class="modal-img" hidden />
+      <div class="modal-body">
+        <div class="modal-tags">
+          <span class="tag" id="modalType"></span>
+          <span class="tag tag-sale" id="modalStatus"></span>
+        </div>
+        <h3 id="modalTitle"></h3>
+        <p class="muted" id="modalMeta"></p>
+        <p id="modalDesc"></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="modalInquireBtn" type="button">
+            Spørg om dette dyr
+          </button>
+          <button class="btn-link" id="modalCancelBtn" type="button">Luk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="to-top" id="toTop" type="button" aria-label="Til toppen" hidden>↑</button>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
