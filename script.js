@@ -19,7 +19,9 @@ import {
 let animals = [];
 let news = [];
 let events = [];
+let showResults = [];
 let currentAnimalFilter = "alle";
+let currentShowYear = null;
 let revealObserver = null;
 let refreshNavIndicatorFn = null;
 
@@ -508,6 +510,113 @@ function renderEvents() {
   initScrollReveal(eventList);
 }
 
+// ---------- Render: Dyrskueresultater (nyheder.html#dyrskuer) ----------
+const showResultsFilterBar = document.getElementById("showResultsFilterBar");
+const showResultsList = document.getElementById("showResultsList");
+
+function createShowResultCard(item) {
+  return `
+    <article class="show-result-card">
+      <div class="show-result-head">
+        <span class="show-result-show">${escapeHtml(item.showName)}</span>
+        <span class="show-result-year">${escapeHtml(item.year)}</span>
+      </div>
+      <h3>${escapeHtml(item.title)}</h3>
+      ${item.animalName ? `<p class="show-result-animal">${escapeHtml(item.animalName)}</p>` : ""}
+      ${item.note ? `<p class="show-result-note">${escapeHtml(item.note)}</p>` : ""}
+    </article>
+  `;
+}
+
+function renderShowResults(selectedYear = currentShowYear) {
+  if (!showResultsList) return;
+
+  if (showResults.length === 0) {
+    if (showResultsFilterBar) showResultsFilterBar.hidden = true;
+    showResultsList.innerHTML = `
+      <div class="empty-state">
+        <p class="eyebrow">Dyrskuer</p>
+        <h3>Ingen dyrskueresultater lagt ind endnu</h3>
+        <p>Vi deler løbende vores resultater fra sommerens dyrskuer og bedømmelser her på siden.</p>
+      </div>
+    `;
+    initScrollReveal(showResultsList);
+    return;
+  }
+
+  const years = [...new Set(showResults.map((r) => Number(r.year)).filter(Boolean))].sort((a, b) => b - a);
+  if (selectedYear !== "alle" && !years.includes(Number(selectedYear))) {
+    selectedYear = years[0];
+  }
+  currentShowYear = selectedYear;
+
+  if (showResultsFilterBar) {
+    const pillItems = [
+      ...years.map((yr) => ({ value: String(yr), label: String(yr) })),
+      { value: "alle", label: `Alle år (${showResults.length})` }
+    ];
+    showResultsFilterBar.innerHTML = pillItems
+      .map((pill) => {
+        const active = String(currentShowYear) === pill.value;
+        return `
+          <button
+            class="filter-btn${active ? " is-active" : ""}"
+            type="button"
+            role="tab"
+            aria-selected="${String(active)}"
+            data-show-year="${escapeHtml(pill.value)}"
+          >
+            ${escapeHtml(pill.label)}
+          </button>
+        `;
+      })
+      .join("");
+    showResultsFilterBar.hidden = false;
+  }
+
+  const filtered =
+    currentShowYear === "alle"
+      ? showResults
+      : showResults.filter((item) => Number(item.year) === Number(currentShowYear));
+
+  const groupItems = filtered.filter((item) => item.category === "group");
+  const individualItems = filtered.filter((item) => item.category !== "group");
+
+  const blocks = [];
+  if (groupItems.length > 0) {
+    blocks.push(`
+      <div class="show-results-group">
+        <h3 class="show-results-group-title">Besætning &amp; hold</h3>
+        <div class="show-results-grid">
+          ${groupItems.map(createShowResultCard).join("")}
+        </div>
+      </div>
+    `);
+  }
+  if (individualItems.length > 0) {
+    blocks.push(`
+      <div class="show-results-group">
+        <h3 class="show-results-group-title">Enkeltdyr</h3>
+        <div class="show-results-grid">
+          ${individualItems.map(createShowResultCard).join("")}
+        </div>
+      </div>
+    `);
+  }
+
+  showResultsList.innerHTML = blocks.join("");
+  initScrollReveal(showResultsList);
+}
+
+if (showResultsFilterBar) {
+  showResultsFilterBar.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-show-year]");
+    if (!btn) return;
+    const val = btn.dataset.showYear;
+    renderShowResults(val === "alle" ? "alle" : Number(val));
+  });
+}
+
 // ---------- Hent data fra Firestore ----------
 async function fetchAnimals() {
   const snap = await getDocs(collection(db, "animals"));
@@ -564,6 +673,31 @@ async function fetchEvents() {
   renderEvents();
 }
 
+async function fetchShowResults() {
+  const snap = await getDocs(collection(db, "showResults"));
+  const list = snap.docs.map((docSnap) => ({
+    id: docSnap.id,
+    ...docSnap.data()
+  }));
+
+  list.sort((a, b) => {
+    const yearDiff = (Number(b.year) || 0) - (Number(a.year) || 0);
+    if (yearDiff !== 0) return yearDiff;
+    const catA = a.category === "group" ? 0 : 1;
+    const catB = b.category === "group" ? 0 : 1;
+    if (catA !== catB) return catA - catB;
+    const showDiff = String(a.showName || "").localeCompare(String(b.showName || ""), "da");
+    if (showDiff !== 0) return showDiff;
+    return String(a.animalName || a.title || "").localeCompare(
+      String(b.animalName || b.title || ""),
+      "da"
+    );
+  });
+
+  showResults = list;
+  renderShowResults(currentShowYear);
+}
+
 function showLoadError(container, label) {
   if (!container) return;
   container.classList.remove("animal-grid", "news-grid-home");
@@ -600,6 +734,9 @@ async function loadDynamicContent() {
   }
   if (eventList) {
     eventList.innerHTML = `<li class="event-empty">${createLoadingMarkup("Henter kalender...")}</li>`;
+  }
+  if (showResultsList) {
+    showResultsList.innerHTML = createLoadingMarkup("Henter dyrskueresultater...");
   }
 
   const tasks = [];
@@ -639,6 +776,15 @@ async function loadDynamicContent() {
             </li>
           `;
         }
+      })
+    );
+  }
+
+  if (showResultsList) {
+    tasks.push(
+      fetchShowResults().catch((err) => {
+        console.error("Fejl ved hentning af showResults fra Firestore:", err);
+        showLoadError(showResultsList, "dyrskueresultater");
       })
     );
   }

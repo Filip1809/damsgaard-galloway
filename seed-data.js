@@ -449,3 +449,358 @@ export const SEED_EVENTS = [
     description: "Spåbækvej 1 · For både voksne og børn"
   }
 ];
+
+export const SEED_SHOW_RESULTS = [
+  {
+    year: 2026,
+    showName: "Agro Nord",
+    category: "group",
+    title: "Bedste Galloway Par",
+    animalName: "Asterix, Amaryllis",
+    note: "24 point · 1. plads & Æresbånd"
+  },
+  {
+    year: 2026,
+    showName: "Agro Nord",
+    category: "individual",
+    title: "24 point (100% racestandard)",
+    animalName: "Filsø Ø Neja",
+    note: "Topkarakter · 2. Bedste Galloway"
+  },
+  {
+    year: 2026,
+    showName: "Agro Nord",
+    category: "individual",
+    title: "23 point",
+    animalName: "G N Buster",
+    note: "Topkarakter · Bedste Galloway Handyr · Mønstring"
+  },
+  {
+    year: 2026,
+    showName: "Agro Nord",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Asterix",
+    note: "Topkarakter · Mønstring (Mirjam) · Bedste Galloway Par"
+  },
+  {
+    year: 2026,
+    showName: "Agro Nord",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Amaryllis",
+    note: "Topkarakter · Mønstring · Bedste Galloway Par"
+  },
+  {
+    year: 2025,
+    showName: "Landsskuet i Herning",
+    category: "group",
+    title: "Bedste Galloway Besætning",
+    animalName: "Trolderik, Neja, Dina, Veronica, Viola, Valentina, Alvin",
+    note: "24 point · Landsskue Vinder & Ærespræmie"
+  },
+  {
+    year: 2025,
+    showName: "Landsskuet i Herning",
+    category: "group",
+    title: "Bedste Galloway Familiesamling",
+    animalName: "Neja, Dina, Trolderik, Valentina",
+    note: "24 point · Landsskue Vinder"
+  },
+  {
+    year: 2025,
+    showName: "Landsskuet i Herning",
+    category: "group",
+    title: "Bedste Galloway Afkomsgruppe",
+    animalName: "Trolderik, Vilma, Valentina (efter Lille Lilholt Carl)",
+    note: "24 point · Landsskue Vinder"
+  },
+  {
+    year: 2025,
+    showName: "Gl. Estrup Dyrskue",
+    category: "group",
+    title: "Bedste Galloway Besætning",
+    animalName: "Veronica, Viola, Valentina",
+    note: "24 point · 1. plads & Ærespræmie"
+  },
+  {
+    year: 2025,
+    showName: "Aulum Dyrskue",
+    category: "group",
+    title: "Bedste Galloway Besætning",
+    animalName: "Trolderik, Isabella, Dina, Veronica, Viola, Valentina, Max, Alvin, Amaryllis",
+    note: "24 point · 1. plads & Ærespræmie"
+  },
+  {
+    year: 2025,
+    showName: "Landsskuet i Herning",
+    category: "individual",
+    title: "24 point",
+    animalName: "Filsø Ø Neja",
+    note: "Topkarakter · Ærespræmie · Bedste Hundyr · Bedste Galloway (Skuets Vinder)"
+  },
+  {
+    year: 2025,
+    showName: "Gl. Estrup Dyrskue",
+    category: "individual",
+    title: "24 point",
+    animalName: "Damsgaard Trolderik",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Handyr · Bedste Galloway"
+  },
+  {
+    year: 2025,
+    showName: "Gl. Estrup Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Filsø Ø Neja",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Hundyr"
+  },
+  {
+    year: 2025,
+    showName: "Kimbrerskuet i Aars",
+    category: "individual",
+    title: "23 point",
+    animalName: "Filsø Ø Mary",
+    note: "Topkarakter · Ærespræmie"
+  },
+  {
+    year: 2025,
+    showName: "Kimbrerskuet i Aars",
+    category: "individual",
+    title: "23 point",
+    animalName: "Moesgaard Dina",
+    note: "Topkarakter · Ærespræmie · Bedste Besætningsgruppe"
+  },
+  {
+    year: 2025,
+    showName: "Gl. Estrup Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Vilma",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Ungdyr · Mønstring"
+  },
+  {
+    year: 2025,
+    showName: "Horsens Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Vilma",
+    note: "Reserve Champion · Ærespræmie · Bedste Galloway Ungdyr"
+  },
+  {
+    year: 2025,
+    showName: "Landsskuet i Herning",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Vilma",
+    note: "Topkarakter · Bedste Galloway Ungdyr"
+  },
+  {
+    year: 2025,
+    showName: "Landsskuet i Herning",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Viola",
+    note: "Kalve Champion Hundyr (All Breed) · Bedste Galloway Besætningsgruppe"
+  },
+  {
+    year: 2025,
+    showName: "Gl. Estrup Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Viola",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Besætningsgruppe"
+  },
+  {
+    year: 2025,
+    showName: "Kimbrerskuet i Aars",
+    category: "individual",
+    title: "23 point",
+    animalName: "G N Buster",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Handyr"
+  },
+  {
+    year: 2025,
+    showName: "Aulum Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "G N Max",
+    note: "Topkarakter · Ærespræmie · Bedste Handyr · Bedste Galloway Besætningsgruppe"
+  },
+  {
+    year: 2024,
+    showName: "Horsens Dyrskue",
+    category: "group",
+    title: "Bedste Interbreed Besætningsgruppe (Alle Racer)",
+    animalName: "Neja, Trolderik, Isabella",
+    note: "24 point · Interbreed Vinder på tværs af alle kødkvægsracer · Ærespræmie"
+  },
+  {
+    year: 2024,
+    showName: "Landsskuet i Herning",
+    category: "group",
+    title: "Bedste Galloway Besætning",
+    animalName: "Trolderik, Neja, Dina, Veronica",
+    note: "24 point · Landsskue Vinder"
+  },
+  {
+    year: 2024,
+    showName: "Landsskuet i Herning",
+    category: "group",
+    title: "Bedste Galloway Familiesamling",
+    animalName: "Trolderik, Neja, Dina, Veronica",
+    note: "24 point · Landsskue Vinder"
+  },
+  {
+    year: 2024,
+    showName: "Gl. Estrup Dyrskue",
+    category: "group",
+    title: "Bedste Galloway Besætning",
+    animalName: "Isabella, Mary, Neja",
+    note: "24 point · 1. plads & Ærespræmie"
+  },
+  {
+    year: 2024,
+    showName: "Gl. Estrup Dyrskue",
+    category: "group",
+    title: "Bedste Galloway Familiesamling",
+    animalName: "Neja, Dina, Trolderik",
+    note: "24 point · 1. plads"
+  },
+  {
+    year: 2024,
+    showName: "Gl. Estrup Dyrskue",
+    category: "individual",
+    title: "24 point",
+    animalName: "Filsø Ø Neja",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Familiesamling"
+  },
+  {
+    year: 2024,
+    showName: "Horsens Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Filsø Ø Neja",
+    note: "Topkarakter · Ærespræmie · Bedste Interbreed Besætning"
+  },
+  {
+    year: 2024,
+    showName: "Landsskuet i Herning",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Trolderik",
+    note: "Junior Champion Handyr (All Breed) · Ærespræmie · Bedste Galloway Handyr · Bedste Galloway"
+  },
+  {
+    year: 2024,
+    showName: "Horsens Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Trolderik",
+    note: "Topkarakter · Mønstringsvinder (Hannah) · Bedste Interbreed Besætningsgruppe"
+  },
+  {
+    year: 2024,
+    showName: "Gl. Estrup Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Trolderik",
+    note: "Topkarakter · Mønstring (Hannah) · Bedste Galloway Familiesamling"
+  },
+  {
+    year: 2024,
+    showName: "Landsskuet i Herning",
+    category: "individual",
+    title: "23 point",
+    animalName: "Filsø Ø Mary",
+    note: "Topkarakter · Ærespræmie"
+  },
+  {
+    year: 2024,
+    showName: "Gl. Estrup Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Moesgaard Dina",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Familiesamling"
+  },
+  {
+    year: 2024,
+    showName: "Agromek",
+    category: "individual",
+    title: "23 point",
+    animalName: "G N Isabella",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Hundyr · Bedste Galloway"
+  },
+  {
+    year: 2024,
+    showName: "Horsens Dyrskue",
+    category: "individual",
+    title: "Bedste Interbreed Besætningsgruppe (Neja - Trolderik - Isabella)",
+    animalName: "G N Isabella",
+    note: "22 point · Topkarakter"
+  },
+  {
+    year: 2023,
+    showName: "Landsskuet i Herning",
+    category: "group",
+    title: "Bedste Galloway Besætning",
+    animalName: "Neja, Rødøre, Dina",
+    note: "24 point · Landsskue Vinder"
+  },
+  {
+    year: 2023,
+    showName: "Kimbrerskuet i Aars",
+    category: "group",
+    title: "Bedste Galloway Besætning",
+    animalName: "Dina, Isabella, Tinka",
+    note: "24 point · Kimbrerskuet Vinder"
+  },
+  {
+    year: 2023,
+    showName: "Lemvig Dyrskue",
+    category: "individual",
+    title: "23 point",
+    animalName: "Filsø Ø Neja",
+    note: "Topkarakter · 2x Ærespræmie · Bedste Hundyr · Bedste Galloway · Bedste Kødkvæg"
+  },
+  {
+    year: 2023,
+    showName: "Landsskuet i Herning",
+    category: "individual",
+    title: "23 point",
+    animalName: "Filsø Ø Neja",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Besætningsgruppe"
+  },
+  {
+    year: 2023,
+    showName: "Kimbrerskuet i Aars",
+    category: "individual",
+    title: "23 point",
+    animalName: "Damsgaard Trolderik",
+    note: "Topkarakter · Mønstring (Hannah)"
+  },
+  {
+    year: 2023,
+    showName: "Kimbrerskuet i Aars",
+    category: "individual",
+    title: "23 point",
+    animalName: "Filsø Ø Mary",
+    note: "Topkarakter · Bedste Galloway Hundyr · Ærespræmie"
+  },
+  {
+    year: 2023,
+    showName: "Landsskuet i Herning",
+    category: "individual",
+    title: "23 point",
+    animalName: "Moesgaard Dina",
+    note: "Topkarakter · Ærespræmie · Bedste Galloway Besætningsgruppe"
+  },
+  {
+    year: 2022,
+    showName: "Agromek",
+    category: "individual",
+    title: "23 point",
+    animalName: "Rødøre",
+    note: "Topkarakter · Ærespræmie · Bedste Hundyr"
+  }
+];

@@ -1935,6 +1935,101 @@ p {
   margin: 0;
 }
 
+/* ---------- Dyrskueresultater (nyheder.html#dyrskuer) ---------- */
+
+.show-results-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.show-year-bar {
+  margin-bottom: 30px;
+}
+
+.show-results-group + .show-results-group {
+  margin-top: 34px;
+}
+
+.show-results-group-title {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--terracotta);
+  margin: 0 0 16px;
+}
+
+.show-results-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.show-result-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--wheat);
+  border-radius: var(--radius-sm);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.show-result-card:hover {
+  border-color: var(--wheat);
+  border-left-color: var(--terracotta);
+  box-shadow: 0 14px 32px rgba(20, 35, 24, 0.08);
+  transform: translateY(-2px);
+}
+
+.show-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.show-result-show {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+.show-result-year {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--forest);
+  border: 1px solid var(--border);
+}
+
+.show-result-card h3 {
+  font-size: 1.15rem;
+  margin: 2px 0 0;
+}
+
+.show-result-animal {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--forest);
+  margin: 0;
+}
+
+.show-result-note {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+
 /* ---------- Kontakt ---------- */
 
 .contact-grid {
@@ -2359,7 +2454,8 @@ p {
   .highlight-panel,
   .news-grid-home,
   .news-featured,
-  .news-magazine-grid {
+  .news-magazine-grid,
+  .show-results-grid {
     grid-template-columns: 1fr;
   }
   .facts-row {
@@ -2763,6 +2859,22 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.admin-year-badge {
+  width: 64px;
+  height: 54px;
+  border-radius: 10px;
+  background: var(--forest);
+  color: var(--wheat);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.admin-year-badge strong {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
 }
 
 .admin-thumb-empty {

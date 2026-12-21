@@ -6,7 +6,7 @@ rules_version = '2';
 //
 // Authentication / Authority Model:
 // - Public visitors (unauthenticated) may read public farm content
-//   (`animals`, `news`, `events`), which contains no PII.
+//   (`animals`, `news`, `events`, `showResults`), which contains no PII.
 // - Firebase Authentication uses Email/Password ONLY with manually
 //   created farm administrator accounts in Firebase Console (no public
 //   registration / sign-up UI exists). Any authenticated user
@@ -51,6 +51,18 @@ rules_version = '2';
 //   - date: string (required, YYYY-MM-DD, 10 chars) - Event date
 //   - title: string (required, 1..180 chars) - Event title
 //   - description: string (required, 0..600 chars) - Event description
+//   - createdAt: timestamp (required, serverTimestamp on create, immutable on update)
+//   - updatedAt: timestamp (required, serverTimestamp on create & update)
+//
+// Collection: showResults
+// Document ID: auto-generated or slug
+// Fields (all required; exact allowed keys):
+//   - year: int (required, 2000..2100) - Show year
+//   - showName: string (required, 1..120 chars) - Livestock show name
+//   - category: string (required, enum: 'group' | 'individual') - Award category
+//   - title: string (required, 1..180 chars) - Award / placement title
+//   - animalName: string (required, 0..180 chars) - Animal or group name
+//   - note: string (required, 0..240 chars) - Short note (may be empty)
 //   - createdAt: timestamp (required, serverTimestamp on create, immutable on update)
 //   - updatedAt: timestamp (required, serverTimestamp on create & update)
 //
@@ -206,6 +218,26 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidShowResult(data) {
+      let allowedFields = [
+        'year', 'showName', 'category', 'title', 'animalName',
+        'note', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        data.year is int &&
+        data.year >= 2000 &&
+        data.year <= 2100 &&
+        isValidString(data.showName, 1, 120) &&
+        data.category is string &&
+        data.category in ['group', 'individual'] &&
+        isValidString(data.title, 1, 180) &&
+        isValidString(data.animalName, 0, 180) &&
+        isValidString(data.note, 0, 240) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -242,6 +274,18 @@ service cloud.firestore {
         hasValidCreateTimestamps();
       allow update: if isAdmin() &&
         isValidEvent(request.resource.data) &&
+        hasValidUpdateTimestamps();
+      allow delete: if isAdmin();
+    }
+
+    // Public farm livestock show results / dyrskueresultater (no PII)
+    match /showResults/{resultId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+        isValidShowResult(request.resource.data) &&
+        hasValidCreateTimestamps();
+      allow update: if isAdmin() &&
+        isValidShowResult(request.resource.data) &&
         hasValidUpdateTimestamps();
       allow delete: if isAdmin();
     }

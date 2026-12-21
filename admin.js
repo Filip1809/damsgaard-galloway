@@ -31,7 +31,13 @@ import {
   uploadPedigreeToCloudinary
 } from "./firebase-config.js";
 
-import { LOCAL_PEDIGREES, SEED_ANIMALS, SEED_NEWS, SEED_EVENTS } from "./seed-data.js";
+import {
+  LOCAL_PEDIGREES,
+  SEED_ANIMALS,
+  SEED_NEWS,
+  SEED_EVENTS,
+  SEED_SHOW_RESULTS
+} from "./seed-data.js";
 
 const auth = getAuth(app);
 
@@ -39,6 +45,7 @@ const auth = getAuth(app);
 let animals = [];
 let news = [];
 let events = [];
+let showResults = [];
 let activeTab = "animals";
 let noticeTimer = null;
 let animalUploading = false;
@@ -63,11 +70,13 @@ const tabButtons = document.querySelectorAll(".admin-tab");
 const tabPanels = {
   animals: document.getElementById("panel-animals"),
   news: document.getElementById("panel-news"),
-  events: document.getElementById("panel-events")
+  events: document.getElementById("panel-events"),
+  shows: document.getElementById("panel-shows")
 };
 const countAnimals = document.getElementById("countAnimals");
 const countNews = document.getElementById("countNews");
 const countEvents = document.getElementById("countEvents");
+const countShows = document.getElementById("countShows");
 
 // ---------- DOM: Animals ----------
 const animalSummaryStats = document.getElementById("animalSummaryStats");
@@ -146,6 +155,26 @@ const eventDateInput = document.getElementById("eventDate");
 const eventTitleInput = document.getElementById("eventTitle");
 const eventDescriptionInput = document.getElementById("eventDescription");
 const eventSubmitBtn = document.getElementById("eventSubmitBtn");
+
+// ---------- DOM: Show Results (Dyrskuer) ----------
+const showsSummaryStats = document.getElementById("showsSummaryStats");
+const seedShowsBox = document.getElementById("seedShowsBox");
+const seedShowsTitle = document.getElementById("seedShowsTitle");
+const seedShowsDesc = document.getElementById("seedShowsDesc");
+const seedShowsBtn = document.getElementById("seedShowsBtn");
+const adminShowsList = document.getElementById("adminShowsList");
+const newShowResultBtn = document.getElementById("newShowResultBtn");
+const showResultForm = document.getElementById("showResultForm");
+const showResultFormTitle = document.getElementById("showResultFormTitle");
+const showResultCancelEditBtn = document.getElementById("showResultCancelEditBtn");
+const showResultIdInput = document.getElementById("showResultId");
+const showResultYearInput = document.getElementById("showResultYear");
+const showResultCategoryInput = document.getElementById("showResultCategory");
+const showResultShowNameInput = document.getElementById("showResultShowName");
+const showResultTitleInput = document.getElementById("showResultTitle");
+const showResultAnimalNameInput = document.getElementById("showResultAnimalName");
+const showResultNoteInput = document.getElementById("showResultNote");
+const showResultSubmitBtn = document.getElementById("showResultSubmitBtn");
 
 // ---------- Hjælpefunktioner ----------
 function todayIsoDate() {
@@ -233,6 +262,7 @@ onAuthStateChanged(auth, async (user) => {
     resetAnimalForm();
     resetNewsForm();
     resetEventForm();
+    resetShowResultForm();
     await loadAllCollections();
   } else {
     if (adminAppView) adminAppView.hidden = true;
@@ -280,9 +310,9 @@ if (logoutBtn) {
   });
 }
 
-// ---------- Indlæs alle 3 collections ----------
+// ---------- Indlæs alle 4 collections ----------
 async function loadAllCollections() {
-  await Promise.all([loadAnimals(), loadNews(), loadEvents()]);
+  await Promise.all([loadAnimals(), loadNews(), loadEvents(), loadShowResults()]);
 }
 
 // ==========================================================
@@ -1251,3 +1281,289 @@ seedEventsBtn.addEventListener("click", async () => {
     seedEventsBtn.textContent = "Indlæs nuværende eksempeldata";
   }
 });
+
+// ==========================================================
+// FANE 4: DYRSKUERESULTATER
+// ==========================================================
+function resetShowResultForm() {
+  if (!showResultForm) return;
+  showResultForm.reset();
+  showResultIdInput.value = "";
+  showResultYearInput.value = String(new Date().getFullYear());
+  showResultCategoryInput.value = "group";
+  showResultFormTitle.textContent = "Tilføj dyrskueresultat";
+  showResultSubmitBtn.textContent = "Gem resultat";
+  showResultCancelEditBtn.hidden = true;
+}
+
+if (newShowResultBtn) {
+  newShowResultBtn.addEventListener("click", () => {
+    resetShowResultForm();
+    showResultShowNameInput.focus();
+    showResultForm.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+}
+
+if (showResultCancelEditBtn) {
+  showResultCancelEditBtn.addEventListener("click", resetShowResultForm);
+}
+
+function makeShowResultKey(item) {
+  return [
+    Number(item.year) || 0,
+    normalizeAnimalKey(item.showName),
+    item.category === "group" ? "group" : "individual",
+    normalizeAnimalKey(item.title),
+    normalizeAnimalKey(item.animalName)
+  ].join("|");
+}
+
+function getMissingSeedShowResults() {
+  const existingKeys = new Set(showResults.map(makeShowResultKey));
+  return SEED_SHOW_RESULTS.filter((item) => !existingKeys.has(makeShowResultKey(item)));
+}
+
+async function loadShowResults() {
+  if (!adminShowsList) return;
+  adminShowsList.innerHTML = `<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span><span>Henter dyrskueresultater...</span></div>`;
+  try {
+    const snap = await getDocs(collection(db, "showResults"));
+    showResults = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => {
+        const yearDiff = (Number(b.year) || 0) - (Number(a.year) || 0);
+        if (yearDiff !== 0) return yearDiff;
+        const catA = a.category === "group" ? 0 : 1;
+        const catB = b.category === "group" ? 0 : 1;
+        if (catA !== catB) return catA - catB;
+        const showDiff = String(a.showName || "").localeCompare(String(b.showName || ""), "da");
+        if (showDiff !== 0) return showDiff;
+        return String(a.animalName || a.title || "").localeCompare(
+          String(b.animalName || b.title || ""),
+          "da"
+        );
+      });
+    renderAdminShowResults();
+  } catch (err) {
+    console.error(err);
+    adminShowsList.innerHTML = `<p class="form-feedback is-error">${escapeHtml(translateFirestoreError(err))}</p>`;
+  }
+}
+
+function renderAdminShowResults() {
+  if (!adminShowsList) return;
+  const total = showResults.length;
+  const years = [...new Set(showResults.map((r) => Number(r.year)).filter(Boolean))].sort((a, b) => b - a);
+  if (countShows) countShows.textContent = String(total);
+  if (showsSummaryStats) {
+    showsSummaryStats.textContent =
+      total === 0
+        ? "Ingen dyrskueresultater oprettet endnu"
+        : `${total} ${total === 1 ? "resultat" : "resultater"} · ${years.length > 1 ? `${years[years.length - 1]}–${years[0]}` : years[0] || ""}`;
+  }
+
+  const missingSeed = getMissingSeedShowResults();
+  if (seedShowsBox) {
+    seedShowsBox.hidden = missingSeed.length === 0;
+    if (missingSeed.length > 0) {
+      if (seedShowsTitle) {
+        seedShowsTitle.textContent =
+          total === 0
+            ? "Ingen dyrskueresultater i databasen endnu"
+            : `${missingSeed.length} historiske dyrskueresultater mangler`;
+      }
+      if (seedShowsDesc) {
+        seedShowsDesc.textContent =
+          total === 0
+            ? `Indlæs gårdens ${missingSeed.length} eksisterende dyrskueresultater (2022–2026) med ét klik.`
+            : `Indlæs de ${missingSeed.length} manglende resultater fra 2022–2026. Eksisterende resultater springes over uden dubletter.`;
+      }
+      if (seedShowsBtn) {
+        seedShowsBtn.textContent = `Indlæs ${missingSeed.length} manglende resultater`;
+      }
+    }
+  }
+
+  if (total === 0) {
+    adminShowsList.innerHTML = "";
+    return;
+  }
+
+  adminShowsList.innerHTML = showResults
+    .map((item) => {
+      const catLabel = item.category === "group" ? "Besætning & hold" : "Enkeltdyr";
+      return `
+        <article class="admin-row-card" data-show-id="${escapeHtml(item.id)}">
+          <div class="admin-year-badge" aria-label="År ${escapeHtml(item.year)}">
+            <strong>${escapeHtml(item.year)}</strong>
+          </div>
+          <div class="admin-row-body">
+            <div class="admin-row-top">
+              <span class="admin-date-label">${escapeHtml(item.showName)}</span>
+              <span class="admin-pill ${item.category === "group" ? "admin-pill-pedigree" : ""}">
+                ${escapeHtml(catLabel)}
+              </span>
+            </div>
+            <h3>${escapeHtml(item.title)}</h3>
+            ${item.animalName ? `<p class="admin-row-sub">${escapeHtml(item.animalName)}</p>` : ""}
+            ${item.note ? `<p class="admin-row-meta">${escapeHtml(item.note)}</p>` : ""}
+
+            <div class="admin-row-controls">
+              <span></span>
+              <div class="admin-row-btns">
+                <button class="btn-link" type="button" data-edit-show="${escapeHtml(item.id)}">
+                  Redigér
+                </button>
+                <button class="btn-link admin-btn-danger" type="button" data-delete-show="${escapeHtml(item.id)}">
+                  Slet
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+if (adminShowsList) {
+  adminShowsList.addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-show]");
+    if (editBtn) {
+      const item = showResults.find((r) => r.id === editBtn.dataset.editShow);
+      if (!item) return;
+      showResultIdInput.value = item.id;
+      showResultYearInput.value = String(item.year || new Date().getFullYear());
+      showResultCategoryInput.value = item.category === "group" ? "group" : "individual";
+      showResultShowNameInput.value = item.showName || "";
+      showResultTitleInput.value = item.title || "";
+      showResultAnimalNameInput.value = item.animalName || "";
+      showResultNoteInput.value = item.note || "";
+      showResultFormTitle.textContent = "Redigér resultat";
+      showResultSubmitBtn.textContent = "Gem ændringer";
+      showResultCancelEditBtn.hidden = false;
+      showResultForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    const deleteBtn = e.target.closest("[data-delete-show]");
+    if (deleteBtn) {
+      const id = deleteBtn.dataset.deleteShow;
+      const item = showResults.find((r) => r.id === id);
+      if (!item) return;
+      if (!window.confirm(`Er du sikker på, at du vil slette "${item.title}" (${item.showName} ${item.year})?`)) {
+        return;
+      }
+
+      deleteBtn.disabled = true;
+      try {
+        await deleteDoc(doc(db, "showResults", id));
+        if (showResultIdInput.value === id) resetShowResultForm();
+        await loadShowResults();
+        showNotice("Dyrskueresultatet blev slettet.");
+      } catch (err) {
+        console.error(err);
+        showNotice(translateFirestoreError(err), "error");
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    }
+  });
+}
+
+if (showResultForm) {
+  showResultForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const year = Number.parseInt(showResultYearInput.value, 10);
+    const showName = showResultShowNameInput.value.trim();
+    const category = showResultCategoryInput.value === "group" ? "group" : "individual";
+    const title = showResultTitleInput.value.trim();
+
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+      showNotice("Indtast venligst et gyldigt årstal (fx 2026 eller 2027).", "error");
+      showResultYearInput.focus();
+      return;
+    }
+    if (!showName) {
+      showNotice("Indtast venligst navnet på dyrskuet.", "error");
+      showResultShowNameInput.focus();
+      return;
+    }
+    if (!title) {
+      showNotice("Indtast venligst præmie eller titel.", "error");
+      showResultTitleInput.focus();
+      return;
+    }
+
+    const payload = {
+      year,
+      showName,
+      category,
+      title,
+      animalName: showResultAnimalNameInput.value.trim(),
+      note: showResultNoteInput.value.trim(),
+      updatedAt: serverTimestamp()
+    };
+
+    const existingId = showResultIdInput.value;
+    showResultSubmitBtn.disabled = true;
+    showResultSubmitBtn.textContent = "Gemmer...";
+
+    try {
+      if (existingId) {
+        await updateDoc(doc(db, "showResults", existingId), payload);
+        showNotice("Dyrskueresultatet blev opdateret.");
+      } else {
+        await addDoc(collection(db, "showResults"), {
+          ...payload,
+          createdAt: serverTimestamp()
+        });
+        showNotice(`Resultat for ${showName} ${year} blev tilføjet.`);
+      }
+      resetShowResultForm();
+      await loadShowResults();
+    } catch (err) {
+      console.error(err);
+      showNotice(translateFirestoreError(err), "error");
+    } finally {
+      showResultSubmitBtn.disabled = false;
+      showResultSubmitBtn.textContent = showResultIdInput.value ? "Gem ændringer" : "Gem resultat";
+    }
+  });
+}
+
+if (seedShowsBtn) {
+  seedShowsBtn.addEventListener("click", async () => {
+    const toImport = getMissingSeedShowResults();
+    if (toImport.length === 0) {
+      showNotice("Alle eksisterende dyrskueresultater findes allerede i databasen.");
+      renderAdminShowResults();
+      return;
+    }
+
+    seedShowsBtn.disabled = true;
+    let imported = 0;
+    try {
+      for (const item of toImport) {
+        imported += 1;
+        seedShowsBtn.textContent = `Indlæser ${imported} / ${toImport.length}...`;
+        await addDoc(collection(db, "showResults"), {
+          ...item,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      await loadShowResults();
+      showNotice(`${imported} dyrskueresultater blev indlæst i Firestore (uden dubletter).`);
+    } catch (err) {
+      console.error(err);
+      await loadShowResults();
+      showNotice(translateFirestoreError(err), "error");
+    } finally {
+      seedShowsBtn.disabled = false;
+      const remaining = getMissingSeedShowResults().length;
+      seedShowsBtn.textContent =
+        remaining > 0 ? `Indlæs ${remaining} manglende resultater` : "Alle resultater indlæst";
+    }
+  });
+}

@@ -284,6 +284,43 @@
         </aside>
       </div>
     </section>
+
+    <!-- Dyrskueresultater (dynamisk fra Firestore med års-filterpiller) -->
+    <section class="section section-tinted" id="dyrskuer">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Præmier &amp; kåringer</p>
+            <h2>Dyrskueresultater</h2>
+            <p class="muted section-intro">
+              Et udvalg af vores præmier og bedømmelser på dyrskuer gennem årene — sorteret efter år.
+            </p>
+          </div>
+          <div class="show-results-head-actions">
+            <a
+              href="documents/dyrskue-resultater.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline btn-sm"
+            >
+              Se samlet PDF <span class="btn-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+          </div>
+        </div>
+
+        <div
+          class="filter-bar show-year-bar"
+          id="showResultsFilterBar"
+          role="tablist"
+          aria-label="Filtrer dyrskueresultater efter år"
+          hidden
+        ></div>
+
+        <div id="showResultsList">
+          <!-- Udfyldes dynamisk fra Firestore via script.js -->
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Dyb grøn footer -->
