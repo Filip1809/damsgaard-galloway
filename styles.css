@@ -210,6 +210,18 @@ p {
   background: var(--forest-hover);
 }
 
+.btn-outline {
+  background: transparent;
+  border-color: var(--forest);
+  color: var(--forest);
+}
+
+.btn-outline:hover {
+  background: var(--surface);
+  border-color: var(--forest-hover);
+  color: var(--forest-hover);
+}
+
 /* 2. Primær knap på mørke flader (hero + mørkegrønne sektioner) */
 .btn-primary-dark {
   background: var(--rust);
@@ -1728,6 +1740,21 @@ p {
   color: var(--white);
 }
 
+.pedigree-chip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(20, 35, 24, 0.84);
+  color: var(--wheat);
+  backdrop-filter: blur(4px);
+}
+
 .animal-body {
   padding: 22px 24px 24px;
   display: flex;
@@ -2263,6 +2290,11 @@ p {
   color: var(--white);
 }
 
+.tag-pedigree {
+  background: var(--forest);
+  color: var(--wheat);
+}
+
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2787,6 +2819,19 @@ p {
   color: var(--white);
 }
 
+.admin-row-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-pill-pedigree {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--wheat);
+}
+
 .admin-row-meta {
   font-size: 0.86rem;
   color: var(--muted);
@@ -2992,6 +3037,46 @@ p {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 14px;
+}
+
+.admin-pedigree-select {
+  margin-bottom: 12px;
+}
+
+.admin-pdf-badge {
+  width: 64px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--forest);
+  color: var(--wheat);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.admin-pedigree-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.admin-pedigree-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--forest);
+  word-break: break-word;
+}
+
+.admin-pedigree-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
 }
 
 .admin-upload-btn {

@@ -3,6 +3,33 @@
 // en collection er tom i Firestore).
 // ==========================================================
 
+export const LOCAL_PEDIGREES = [
+  { label: "Asterix (JPEG)", path: "documents/stamtavler/asterix-stamtavle.jpeg" },
+  { label: "Bellevue (PNG)", path: "documents/stamtavler/stamtavle-bellevue.png" },
+  { label: "Damsgaard Abby (JPEG)", path: "documents/stamtavler/damsgaard-abby.jpeg" },
+  { label: "Damsgaard Alfred (PDF)", path: "documents/stamtavler/stamtavle-alfred.pdf" },
+  { label: "Damsgaard Amaryllis (JPEG)", path: "documents/stamtavler/damsgaard-amaryllis.jpeg" },
+  { label: "Damsgaard Amazing (JPEG)", path: "documents/stamtavler/damsgaard-amazing.jpeg" },
+  { label: "Damsgaard Baloo (PDF)", path: "documents/stamtavler/stamtavle-baloo.pdf" },
+  { label: "Damsgaard Bellis (PDF)", path: "documents/stamtavler/stamtavle-bellis.pdf" },
+  { label: "Damsgaard Birgitte (PDF)", path: "documents/stamtavler/stamtavle-birgitte.pdf" },
+  { label: "Damsgaard Bruce (PDF)", path: "documents/stamtavler/stamtavle-bruce.pdf" },
+  { label: "Damsgaard Tinka (PNG)", path: "documents/stamtavler/damsgaard-tinka.png" },
+  { label: "Damsgaard Trolderik HR (PNG)", path: "documents/stamtavler/damsgaard-trolderik-hr.png" },
+  { label: "Damsgaard Valentina (PNG)", path: "documents/stamtavler/damsgaard-valentina.png" },
+  { label: "Damsgaard Vera (PNG)", path: "documents/stamtavler/damsgaard-vera.png" },
+  { label: "Damsgaard Veronica (PNG)", path: "documents/stamtavler/damsgaard-veronica.png" },
+  { label: "Damsgaard Vilma (PNG)", path: "documents/stamtavler/damsgaard-vilma.png" },
+  { label: "Damsgaard Viola (PNG)", path: "documents/stamtavler/damsgaard-viola.png" },
+  { label: "Dina / Moesgaards Dina (PDF)", path: "documents/stamtavler/dina.pdf" },
+  { label: "Filsø Ø Mary (PNG)", path: "documents/stamtavler/filsoe-oe-mary.png" },
+  { label: "Filsø Ø Neja HR (PNG)", path: "documents/stamtavler/filsoe-oe-nejahr.png" },
+  { label: "Grædstrup Nedergårds Buster (JPEG)", path: "documents/stamtavler/graedstrup-nedergaards-buster.jpeg" },
+  { label: "Grædstrup Nedergårds Isabella (PNG)", path: "documents/stamtavler/graedstrup-nedergaards-isabella.png" },
+  { label: "Hedetoft Ulrikke RB (PNG)", path: "documents/stamtavler/hedetoft-ulrikke-rb.png" },
+  { label: "Snæbum Queenie (PNG)", path: "documents/stamtavler/snaebum-queenie.png" }
+];
+
 export const SEED_ANIMALS = [
   {
     name: "Damsgaard Alvin",
@@ -14,6 +41,7 @@ export const SEED_ANIMALS = [
     forSale: true,
     price: "Pris efter aftale",
     image: "images/alvin.jpg",
+    pedigree: "",
     summary: "Tillidsfuld og racetypisk hvid Galloway-tyrekalv med varme rødbrune markeringer.",
     details:
       "Damsgaard Alvin (øremærke 00202, født 11. maj 2025). Opvokset på græs med rolig daglig håndtering. Kontakt os gerne for oplysninger om stamtavle, afstamning og mulighed for besøg på gården."
@@ -28,6 +56,7 @@ export const SEED_ANIMALS = [
     forSale: true,
     price: "Pris efter aftale",
     image: "images/abby.jpg",
+    pedigree: "documents/stamtavler/damsgaard-abby.jpeg",
     summary: "Fin rød rigget Galloway-kviekalv fra rolige og hårdføre blodlinjer.",
     details:
       "Damsgaard Abby (øremærke 00208, født 2025). Rød rigget Galloway med godt sind og stærke moderegenskaber i afstamningen. Kontakt os for stamtavle og fremvisning."
@@ -42,6 +71,7 @@ export const SEED_ANIMALS = [
     forSale: false,
     price: "Ikke til salg",
     image: "images/red-belted.jpg",
+    pedigree: "",
     summary: "Rød rigget Galloway-avlsdyr på græs hos Damsgaard Galloway i Ørnhøj.",
     details:
       "En del af vores faste avlsbesætning i Ørnhøj, der går ude i naturen året rundt og indgår i vores arbejde med sunde blodlinjer og skånsom afgræsning."

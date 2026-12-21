@@ -17,7 +17,7 @@ rules_version = '2';
 //
 // Collection: animals
 // Document ID: auto-generated or slug (e.g., `alvin`, `abby`)
-// Fields (all required; exact allowed keys):
+// Fields (exact allowed keys; `pedigree` optional):
 //   - name: string (required, 1..120 chars) - Animal display name
 //   - type: string (required, 0..120 chars) - Type / ear tag info
 //   - category: string (required, enum: 'kvie-ko' | 'tyr') - Filter category
@@ -27,6 +27,7 @@ rules_version = '2';
 //   - forSale: bool (required) - Whether currently listed for sale
 //   - price: string (required, 0..80 chars) - Display price text
 //   - image: string (required, 0..1000 chars; empty, `images/...`, or `https://...`)
+//   - pedigree: string (optional, 0..1000 chars; empty, `documents/stamtavler/...`, or `https://...`)
 //   - summary: string (required, 0..600 chars) - Short card summary
 //   - details: string (required, 0..5000 chars) - Full modal description
 //   - createdAt: timestamp (required, serverTimestamp on create, immutable on update)
@@ -108,6 +109,17 @@ service cloud.firestore {
         );
     }
 
+    // Validate pedigree path: empty string, safe relative `documents/stamtavler/...` filename (no `..`), or `https://...` URL
+    function isValidPedigreePath(pedigree) {
+      return pedigree is string &&
+        pedigree.size() <= 1000 &&
+        (
+          pedigree == "" ||
+          pedigree.matches("^https://.+") ||
+          (pedigree.matches("^documents/stamtavler/[a-zA-Z0-9._-]+$") && !pedigree.matches(".*\\.\\..*"))
+        );
+    }
+
     // Ensure createdAt is immutable on update if already present on the existing document
     function createdAtImmutable() {
       return !('createdAt' in resource.data) ||
@@ -133,11 +145,16 @@ service cloud.firestore {
     function isValidAnimal(data) {
       let allowedFields = [
         'name', 'type', 'category', 'color', 'born', 'status',
+        'forSale', 'price', 'image', 'pedigree', 'summary', 'details',
+        'createdAt', 'updatedAt'
+      ];
+      let requiredFields = [
+        'name', 'type', 'category', 'color', 'born', 'status',
         'forSale', 'price', 'image', 'summary', 'details',
         'createdAt', 'updatedAt'
       ];
       return hasOnlyAllowedFields(allowedFields) &&
-        hasRequiredFields(allowedFields) &&
+        hasRequiredFields(requiredFields) &&
         isValidString(data.name, 1, 120) &&
         isValidString(data.type, 0, 120) &&
         data.category is string &&
@@ -148,6 +165,7 @@ service cloud.firestore {
         data.forSale is bool &&
         isValidString(data.price, 0, 80) &&
         isValidImagePath(data.image) &&
+        (!('pedigree' in data) || isValidPedigreePath(data.pedigree)) &&
         isValidString(data.summary, 0, 600) &&
         isValidString(data.details, 0, 5000) &&
         data.createdAt is timestamp &&

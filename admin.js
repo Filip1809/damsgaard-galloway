@@ -24,12 +24,14 @@ import {
   db,
   escapeHtml,
   safeImageUrl,
+  safePedigreeUrl,
   formatDanishDate,
   parseEventDateParts,
-  uploadToCloudinary
+  uploadToCloudinary,
+  uploadPedigreeToCloudinary
 } from "./firebase-config.js";
 
-import { SEED_ANIMALS, SEED_NEWS, SEED_EVENTS } from "./seed-data.js";
+import { LOCAL_PEDIGREES, SEED_ANIMALS, SEED_NEWS, SEED_EVENTS } from "./seed-data.js";
 
 const auth = getAuth(app);
 
@@ -40,6 +42,7 @@ let events = [];
 let activeTab = "animals";
 let noticeTimer = null;
 let animalUploading = false;
+let pedigreeUploading = false;
 let newsUploading = false;
 
 // ---------- DOM: Auth & shell ----------
@@ -90,6 +93,16 @@ const animalPreviewWrap = document.getElementById("animalPreviewWrap");
 const animalPreviewImg = document.getElementById("animalPreviewImg");
 const animalRemoveImgBtn = document.getElementById("animalRemoveImgBtn");
 const animalUploadStatus = document.getElementById("animalUploadStatus");
+const animalPedigreeSelect = document.getElementById("animalPedigreeSelect");
+const animalPedigreeFile = document.getElementById("animalPedigreeFile");
+const animalPedigreeUrl = document.getElementById("animalPedigreeUrl");
+const animalPedigreePreviewWrap = document.getElementById("animalPedigreePreviewWrap");
+const animalPedigreePreviewImg = document.getElementById("animalPedigreePreviewImg");
+const animalPedigreePdfBadge = document.getElementById("animalPedigreePdfBadge");
+const animalPedigreeLabel = document.getElementById("animalPedigreeLabel");
+const animalPedigreeOpenLink = document.getElementById("animalPedigreeOpenLink");
+const animalRemovePedigreeBtn = document.getElementById("animalRemovePedigreeBtn");
+const animalPedigreeStatus = document.getElementById("animalPedigreeStatus");
 const animalSummaryInput = document.getElementById("animalSummary");
 const animalDetailsInput = document.getElementById("animalDetails");
 const animalSubmitBtn = document.getElementById("animalSubmitBtn");
@@ -285,6 +298,54 @@ function updateAnimalPreview(url) {
   }
 }
 
+function populatePedigreeOptions() {
+  if (!animalPedigreeSelect) return;
+  animalPedigreeSelect.innerHTML =
+    `<option value="">— Vælg eksisterende stamtavle (${LOCAL_PEDIGREES.length} stk.) —</option>` +
+    LOCAL_PEDIGREES.map(
+      (item) => `<option value="${escapeHtml(item.path)}">${escapeHtml(item.label)}</option>`
+    ).join("");
+}
+
+populatePedigreeOptions();
+
+function updateAnimalPedigreePreview(url) {
+  const safe = safePedigreeUrl(url);
+  animalPedigreeUrl.value = safe;
+
+  const localMatch = LOCAL_PEDIGREES.find((item) => item.path === safe);
+  if (animalPedigreeSelect) {
+    animalPedigreeSelect.value = localMatch ? localMatch.path : "";
+  }
+
+  if (safe) {
+    const isPdf = /\.pdf(\?|$)/i.test(safe) || safe.includes("/raw/upload/");
+    if (isPdf) {
+      animalPedigreePreviewImg.removeAttribute("src");
+      animalPedigreePreviewImg.hidden = true;
+      animalPedigreePdfBadge.hidden = false;
+    } else {
+      animalPedigreePreviewImg.src = safe;
+      animalPedigreePreviewImg.hidden = false;
+      animalPedigreePdfBadge.hidden = true;
+    }
+    animalPedigreeLabel.textContent = localMatch
+      ? localMatch.label
+      : isPdf
+        ? "Uploadet stamtavle (PDF)"
+        : "Uploadet stamtavle (billede)";
+    animalPedigreeOpenLink.href = safe;
+    animalPedigreePreviewWrap.hidden = false;
+  } else {
+    animalPedigreePreviewImg.removeAttribute("src");
+    animalPedigreePreviewImg.hidden = true;
+    animalPedigreePdfBadge.hidden = true;
+    animalPedigreeLabel.textContent = "";
+    animalPedigreeOpenLink.href = "#";
+    animalPedigreePreviewWrap.hidden = true;
+  }
+}
+
 function resetAnimalForm() {
   animalForm.reset();
   animalIdInput.value = "";
@@ -293,7 +354,9 @@ function resetAnimalForm() {
   animalStatusInput.value = "Avlsdyr";
   animalPriceInput.value = "Ikke til salg";
   updateAnimalPreview("");
+  updateAnimalPedigreePreview("");
   animalUploadStatus.textContent = "";
+  animalPedigreeStatus.textContent = "";
   animalFormTitle.textContent = "Opret nyt dyr";
   animalSubmitBtn.textContent = "Gem dyr";
   animalCancelEditBtn.hidden = true;
@@ -342,6 +405,49 @@ animalRemoveImgBtn.addEventListener("click", () => {
   animalUploadStatus.textContent = "";
 });
 
+if (animalPedigreeSelect) {
+  animalPedigreeSelect.addEventListener("change", () => {
+    updateAnimalPedigreePreview(animalPedigreeSelect.value);
+    animalPedigreeStatus.textContent = animalPedigreeSelect.value
+      ? "Stamtavle valgt fra gårdens arkiv."
+      : "";
+    animalPedigreeStatus.className = "admin-upload-status is-ok";
+  });
+}
+
+if (animalPedigreeFile) {
+  animalPedigreeFile.addEventListener("change", async () => {
+    const file = animalPedigreeFile.files?.[0];
+    if (!file) return;
+
+    pedigreeUploading = true;
+    animalSubmitBtn.disabled = true;
+    animalPedigreeStatus.textContent = "Uploader stamtavle til Cloudinary...";
+    animalPedigreeStatus.className = "admin-upload-status is-loading";
+
+    try {
+      const url = await uploadPedigreeToCloudinary(file);
+      updateAnimalPedigreePreview(url);
+      animalPedigreeStatus.textContent = "Stamtavle uploadet og klar til gemning.";
+      animalPedigreeStatus.className = "admin-upload-status is-ok";
+    } catch (err) {
+      animalPedigreeStatus.textContent = err.message || "Upload af stamtavle fejlede.";
+      animalPedigreeStatus.className = "admin-upload-status is-error";
+    } finally {
+      pedigreeUploading = false;
+      animalSubmitBtn.disabled = animalUploading;
+      animalPedigreeFile.value = "";
+    }
+  });
+}
+
+if (animalRemovePedigreeBtn) {
+  animalRemovePedigreeBtn.addEventListener("click", () => {
+    updateAnimalPedigreePreview("");
+    animalPedigreeStatus.textContent = "";
+  });
+}
+
 newAnimalBtn.addEventListener("click", () => {
   resetAnimalForm();
   animalNameInput.focus();
@@ -387,6 +493,7 @@ function renderAdminAnimals() {
   adminAnimalsList.innerHTML = animals
     .map((animal) => {
       const imgUrl = safeImageUrl(animal.image);
+      const pedigreeUrl = safePedigreeUrl(animal.pedigree);
       const categoryLabel = animal.category === "tyr" ? "Tyr" : "Kvie / ko";
       const meta = [categoryLabel, animal.type, animal.color, animal.born].filter(Boolean).join(" · ");
       const thumb = imgUrl
@@ -405,9 +512,12 @@ function renderAdminAnimals() {
           <div class="admin-row-body">
             <div class="admin-row-top">
               <h3>${escapeHtml(animal.name)}</h3>
-              <span class="admin-pill ${animal.forSale ? "is-sale" : ""}">
-                ${escapeHtml(animal.status || (animal.forSale ? "Til salg" : "Avlsdyr"))}
-              </span>
+              <div class="admin-row-pills">
+                ${pedigreeUrl ? `<span class="admin-pill admin-pill-pedigree">Stamtavle</span>` : ""}
+                <span class="admin-pill ${animal.forSale ? "is-sale" : ""}">
+                  ${escapeHtml(animal.status || (animal.forSale ? "Til salg" : "Avlsdyr"))}
+                </span>
+              </div>
             </div>
             ${meta ? `<p class="admin-row-meta">${escapeHtml(meta)}</p>` : ""}
             ${animal.price ? `<p class="admin-row-sub">${escapeHtml(animal.price)}</p>` : ""}
@@ -514,9 +624,11 @@ adminAnimalsList.addEventListener("click", async (e) => {
     animalStatusInput.value = animal.status || (animal.forSale ? "Til salg" : "Avlsdyr");
     animalPriceInput.value = animal.price || (animal.forSale ? "Pris efter aftale" : "Ikke til salg");
     updateAnimalPreview(animal.image || "");
+    updateAnimalPedigreePreview(animal.pedigree || "");
     animalSummaryInput.value = animal.summary || "";
     animalDetailsInput.value = animal.details || "";
     animalUploadStatus.textContent = "";
+    animalPedigreeStatus.textContent = "";
     animalFormTitle.textContent = `Redigér: ${animal.name}`;
     animalSubmitBtn.textContent = "Gem ændringer";
     animalCancelEditBtn.hidden = false;
@@ -548,8 +660,8 @@ adminAnimalsList.addEventListener("click", async (e) => {
 
 animalForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (animalUploading) {
-    showNotice("Vent et øjeblik til billedupload er færdig.", "error");
+  if (animalUploading || pedigreeUploading) {
+    showNotice("Vent et øjeblik til upload er færdig.", "error");
     return;
   }
 
@@ -572,6 +684,7 @@ animalForm.addEventListener("submit", async (e) => {
     forSale,
     price: animalPriceInput.value.trim() || (forSale ? "Pris efter aftale" : "Ikke til salg"),
     image: safeImageUrl(animalImageUrl.value),
+    pedigree: safePedigreeUrl(animalPedigreeUrl.value),
     summary: animalSummaryInput.value.trim(),
     details: animalDetailsInput.value.trim(),
     updatedAt: serverTimestamp()

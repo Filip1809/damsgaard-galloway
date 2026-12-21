@@ -315,6 +315,53 @@
                     </div>
                   </div>
 
+                  <!-- Stamtavle (valg fra gårdens filer eller upload PDF/billede) -->
+                  <div class="form-row">
+                    <label for="animalPedigreeSelect">Stamtavle (valgfrit)</label>
+                    <div class="admin-upload-box">
+                      <div class="admin-upload-preview" id="animalPedigreePreviewWrap" hidden>
+                        <img id="animalPedigreePreviewImg" alt="Forhåndsvisning af stamtavle" hidden />
+                        <span class="admin-pdf-badge" id="animalPedigreePdfBadge" aria-hidden="true" hidden>PDF</span>
+                        <div class="admin-pedigree-meta">
+                          <span class="admin-pedigree-name" id="animalPedigreeLabel"></span>
+                          <div class="admin-pedigree-actions">
+                            <a
+                              id="animalPedigreeOpenLink"
+                              class="btn-link"
+                              href="#"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Åbn stamtavle &#8599;
+                            </a>
+                            <button type="button" class="admin-remove-img" id="animalRemovePedigreeBtn">
+                              Fjern
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <select id="animalPedigreeSelect" class="admin-pedigree-select">
+                        <option value="">— Vælg eksisterende stamtavle —</option>
+                      </select>
+
+                      <div class="admin-upload-controls">
+                        <label class="btn btn-sm admin-upload-btn" for="animalPedigreeFile">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="12" y1="18" x2="12" y2="12" />
+                            <line x1="9" y1="15" x2="15" y2="15" />
+                          </svg>
+                          Upload ny stamtavle (PDF / billede)
+                        </label>
+                        <input id="animalPedigreeFile" type="file" accept="image/*,.pdf,application/pdf" hidden />
+                        <span class="admin-upload-status" id="animalPedigreeStatus" aria-live="polite"></span>
+                      </div>
+                      <input id="animalPedigreeUrl" type="hidden" />
+                    </div>
+                  </div>
+
                   <div class="form-row">
                     <label for="animalSummary">Kort beskrivelse (til oversigtskort)</label>
                     <textarea id="animalSummary" rows="2" maxlength="600" placeholder="1-2 linjer som vises på kortet..."></textarea>

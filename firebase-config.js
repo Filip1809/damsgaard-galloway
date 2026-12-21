@@ -64,6 +64,26 @@ export function safeImageUrl(url) {
   return optimizeCloudinaryUrl(trimmed);
 }
 
+export function safePedigreeUrl(url) {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed || trimmed.length > 1000) return "";
+
+  // Afvis usikre protokoller
+  if (/^(javascript|vbscript|data):/i.test(trimmed)) return "";
+
+  // Tillad https-URL eller lokale stamtavler under documents/stamtavler/
+  const isHttps = /^https:\/\/.+/.test(trimmed);
+  const isLocalPedigree =
+    /^documents\/stamtavler\/[a-zA-Z0-9._-]+$/.test(trimmed) && !trimmed.includes("..");
+  if (!isHttps && !isLocalPedigree) return "";
+
+  // Optimer kun Cloudinary-billeder (ikke PDF eller raw)
+  if (isHttps && !/\.pdf(\?|$)/i.test(trimmed) && !trimmed.includes("/raw/upload/")) {
+    return optimizeCloudinaryUrl(trimmed);
+  }
+  return trimmed;
+}
+
 // ---------- Dansk datoformatering fra ISO (YYYY-MM-DD) ----------
 const DANISH_MONTHS = [
   "januar",
@@ -152,4 +172,37 @@ export async function uploadToCloudinary(file) {
   }
 
   return optimizeCloudinaryUrl(data.secure_url);
+}
+
+// ---------- Upload stamtavle (billede eller PDF) til Cloudinary ----------
+export async function uploadPedigreeToCloudinary(file) {
+  if (!file) {
+    throw new Error("Vælg en stamtavlefil (billede eller PDF) før upload.");
+  }
+  const isImage = Boolean(file.type && file.type.startsWith("image/"));
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+  if (!isImage && !isPdf) {
+    throw new Error("Stamtavlen skal være en PDF-fil eller et billede (JPG, PNG, WebP).");
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    throw new Error("Filen er for stor (maks. 15 MB).");
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", cloudinaryConfig.uploadPreset);
+
+  const endpoint = `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/auto/upload`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.secure_url) {
+    const reason = data?.error?.message || "Kunne ikke uploade stamtavlen til Cloudinary.";
+    throw new Error(reason);
+  }
+
+  return safePedigreeUrl(data.secure_url);
 }

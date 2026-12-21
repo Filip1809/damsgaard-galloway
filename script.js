@@ -11,6 +11,7 @@ import {
   db,
   escapeHtml,
   safeImageUrl,
+  safePedigreeUrl,
   formatDanishDate,
   parseEventDateParts
 } from "./firebase-config.js";
@@ -191,6 +192,7 @@ function updateSaleBadges() {
 // ---------- Byg dyrekort ----------
 function createAnimalCard(animal) {
   const imgUrl = safeImageUrl(animal.image);
+  const pedigreeUrl = safePedigreeUrl(animal.pedigree);
   const name = escapeHtml(animal.name);
   const type = escapeHtml(animal.type);
   const color = escapeHtml(animal.color);
@@ -216,6 +218,7 @@ function createAnimalCard(animal) {
         <span class="status-chip ${animal.forSale ? "is-sale" : ""}">
           ${statusText}
         </span>
+        ${pedigreeUrl ? `<span class="pedigree-chip">Stamtavle</span>` : ""}
       </div>
       <div class="animal-body">
         <h3>${name}</h3>
@@ -699,6 +702,8 @@ function openAnimalModal(id) {
   const modalTitle = document.getElementById("modalTitle");
   const modalType = document.getElementById("modalType");
   const modalStatus = document.getElementById("modalStatus");
+  const modalPedigreeTag = document.getElementById("modalPedigreeTag");
+  const modalPedigreeBtn = document.getElementById("modalPedigreeBtn");
   const modalMeta = document.getElementById("modalMeta");
   const modalDesc = document.getElementById("modalDesc");
 
@@ -734,6 +739,22 @@ function openAnimalModal(id) {
   }
   if (modalDesc) {
     modalDesc.textContent = animal.details || animal.summary || "";
+  }
+
+  const pedigreeUrl = safePedigreeUrl(animal.pedigree);
+  if (modalPedigreeTag) {
+    modalPedigreeTag.hidden = !pedigreeUrl;
+  }
+  if (modalPedigreeBtn) {
+    if (pedigreeUrl) {
+      const isPdf = /\.pdf(\?|$)/i.test(pedigreeUrl) || pedigreeUrl.includes("/raw/upload/");
+      modalPedigreeBtn.href = pedigreeUrl;
+      modalPedigreeBtn.innerHTML = `${isPdf ? "Se stamtavle (PDF)" : "Se stamtavle"} <span class="btn-arrow" aria-hidden="true">&#8599;</span>`;
+      modalPedigreeBtn.hidden = false;
+    } else {
+      modalPedigreeBtn.href = "#";
+      modalPedigreeBtn.hidden = true;
+    }
   }
 
   animalModal.hidden = false;
