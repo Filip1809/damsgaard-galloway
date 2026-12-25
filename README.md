@@ -2,7 +2,9 @@
 
 Hjemmeside og enkelt redigeringspanel bygget til vores familieejede Galloway-avlsgård i Ørnhøj, Vestjylland.
 
-**Live demo:** https://filip1809.github.io/damsgaard-galloway/
+🔗 **Live demo:** [filip1809.github.io/damsgaard-galloway](https://filip1809.github.io/damsgaard-galloway/)
+
+[![Damsgaard Galloway forhåndsvisning](./images/hero-galloway.jpg)](https://filip1809.github.io/damsgaard-galloway/)
 
 ## Formål
 
