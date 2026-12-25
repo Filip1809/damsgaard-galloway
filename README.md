@@ -4,7 +4,7 @@ Hjemmeside og enkelt redigeringspanel bygget til vores familieejede Galloway-avl
 
 🔗 **Live demo:** [filip1809.github.io/damsgaard-galloway](https://filip1809.github.io/damsgaard-galloway/)
 
-[![Damsgaard Galloway forhåndsvisning](./images/hero-galloway.jpg)](https://filip1809.github.io/damsgaard-galloway/)
+[![Damsgaard Galloway forhåndsvisning](./images/og-preview.jpg)](https://filip1809.github.io/damsgaard-galloway/)
 
 ## Formål
 
