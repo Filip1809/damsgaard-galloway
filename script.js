@@ -100,6 +100,53 @@ function markActiveNavigation() {
 markActiveNavigation();
 hydrateSaleBadgesFromCache();
 
+// Blødt sideskift på tværs af alle browsere (uden konsolfejl og med respekt for reduced-motion)
+function initSmoothPageTransitions() {
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced) return;
+
+  window.addEventListener("pageshow", () => {
+    document.body.classList.remove("is-leaving");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    const link = e.target.closest("a[href]");
+    if (!link) return;
+    if (link.target && link.target !== "_self") return;
+    if (link.hasAttribute("download")) return;
+
+    const rawHref = link.getAttribute("href");
+    if (!rawHref || rawHref.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(rawHref)) {
+      return;
+    }
+
+    let url;
+    try {
+      url = new URL(link.href, window.location.href);
+    } catch {
+      return;
+    }
+
+    if (url.origin !== window.location.origin) return;
+    if (/\.pdf$/i.test(url.pathname)) return;
+    if (url.pathname === window.location.pathname && url.search === window.location.search) {
+      return;
+    }
+
+    e.preventDefault();
+    document.body.classList.add("is-leaving");
+    setTimeout(() => {
+      window.location.href = url.href;
+    }, 130);
+  });
+}
+
+initSmoothPageTransitions();
+
 // ---------- Glidende "floating pill"-indikator i topmenuen ----------
 function initNavIndicator() {
   const desktopNav = document.querySelector(".desktop-nav");

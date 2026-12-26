@@ -18,7 +18,7 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
   - `[x]` Oprettet `RULES.md`, `ARCHITECTURE.md` og `PROJECT_HANDOFF.md`.
   - `[x]` Ensrettet alle 7 undersider + `404.html` + `admin.html` med `index.html` (non-blocking Google Fonts, eksplicitte logo-dimensioner, ren brødtekst uden em-dashes).
   - `[x]` Mor-venlig finpudsning af `admin.html` / `admin.js`: "Glemt adgangskode?" (dansk e-mail via Firebase Auth), skjulte seed-import-bannere når databasen allerede har data, opdateret login-tekst med *dyrskuer*, og indbygget fold-ud "Hjælp til opdatering".
-  - `[x]` Live visuel og funktionel gennemgang i browseren på desktop (1440px) og mobil (390px) + smoothness-pass (Cross-Document View Transitions med fast header, `sessionStorage`-stabilt `Til salg`-badge, bløde modaler/filtre/FAQ, portrætbeskæring på `nyheder.html`, kompakt mobil `↑`-knap og kortere `Emne`-placeholder).
+  - `[x]` Live visuel og funktionel gennemgang i browseren på desktop (1440px) og mobil (390px) + smoothness-pass (bløde sideskift med fast header på tværs af browsere, `sessionStorage`-stabilt `Til salg`-badge, bløde modaler/filtre/FAQ, portrætbeskæring på `nyheder.html`, kompakt mobil `↑`-knap og kortere `Emne`-placeholder).
 - `[ ] Fase 6: Motorrumstjek & aflevering til mor`:
   - `[ ]` Bekræfte/oprette din mors egen admin-konto i Firebase Authentication og teste både login og "Glemt adgangskode?".
   - `[ ]` Verificere at live Firestore-data (`animals`, `news`, `events`, `showResults`) matcher gårdens aktuelle besætning og salgsdyr.
