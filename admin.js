@@ -6,6 +6,7 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
@@ -40,6 +41,7 @@ import {
 } from "./seed-data.js";
 
 const auth = getAuth(app);
+auth.languageCode = "da";
 
 // ---------- State ----------
 let animals = [];
@@ -62,7 +64,9 @@ const loginForm = document.getElementById("loginForm");
 const loginEmail = document.getElementById("loginEmail");
 const loginPassword = document.getElementById("loginPassword");
 const loginError = document.getElementById("loginError");
+const loginInfo = document.getElementById("loginInfo");
 const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 
 // ---------- DOM: Tabs ----------
@@ -268,6 +272,7 @@ onAuthStateChanged(auth, async (user) => {
     if (adminAppView) adminAppView.hidden = true;
     if (adminAuthView) adminAuthView.hidden = false;
     if (loginError) loginError.hidden = true;
+    if (loginInfo) loginInfo.hidden = true;
   }
 });
 
@@ -276,6 +281,8 @@ if (loginForm) {
     e.preventDefault();
     const email = loginEmail.value.trim();
     const password = loginPassword.value;
+
+    if (loginInfo) loginInfo.hidden = true;
 
     if (!email || !password) {
       loginError.textContent = "Indtast både e-mail og adgangskode.";
@@ -296,6 +303,48 @@ if (loginForm) {
     } finally {
       loginSubmitBtn.disabled = false;
       loginSubmitBtn.innerHTML = 'Log ind <span class="btn-arrow" aria-hidden="true">&rarr;</span>';
+    }
+  });
+}
+
+if (forgotPasswordBtn) {
+  forgotPasswordBtn.addEventListener("click", async () => {
+    const email = loginEmail.value.trim();
+    if (loginError) loginError.hidden = true;
+    if (loginInfo) loginInfo.hidden = true;
+
+    if (!email) {
+      loginError.textContent =
+        "Skriv din e-mailadresse i feltet ovenfor, og tryk på 'Glemt adgangskode?' igen.";
+      loginError.hidden = false;
+      loginEmail.focus();
+      return;
+    }
+
+    forgotPasswordBtn.disabled = true;
+    const originalText = forgotPasswordBtn.textContent;
+    forgotPasswordBtn.textContent = "Sender link...";
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      if (loginInfo) {
+        loginInfo.textContent = `Hvis ${email} er oprettet som administrator, er der nu sendt et nulstillingslink til din indbakke. Tjek evt. uønsket post.`;
+        loginInfo.hidden = false;
+      }
+    } catch (err) {
+      if (err?.code === "auth/invalid-email") {
+        loginError.textContent = "Indtast venligst en gyldig e-mailadresse.";
+      } else if (err?.code === "auth/too-many-requests") {
+        loginError.textContent = "For mange forsøg lige nu. Vent et par minutter og prøv igen.";
+      } else if (err?.code === "auth/network-request-failed") {
+        loginError.textContent = "Ingen forbindelse til serveren. Tjek din internetforbindelse.";
+      } else {
+        loginError.textContent = "Kunne ikke sende nulstillingslink lige nu. Prøv igen om et øjeblik.";
+      }
+      loginError.hidden = false;
+    } finally {
+      forgotPasswordBtn.disabled = false;
+      forgotPasswordBtn.textContent = originalText;
     }
   });
 }
@@ -333,7 +382,7 @@ function updateAnimalPreview(url) {
 function populatePedigreeOptions() {
   if (!animalPedigreeSelect) return;
   animalPedigreeSelect.innerHTML =
-    `<option value="">— Vælg eksisterende stamtavle (${LOCAL_PEDIGREES.length} stk.) —</option>` +
+    `<option value="">Vælg eksisterende stamtavle (${LOCAL_PEDIGREES.length} stk.)</option>` +
     LOCAL_PEDIGREES.map(
       (item) => `<option value="${escapeHtml(item.path)}">${escapeHtml(item.label)}</option>`
     ).join("");
@@ -541,21 +590,15 @@ function renderAdminAnimals() {
       : `${total} dyr i alt · ${forSaleCount} til salg`;
 
   const missingSeed = getMissingSeedAnimals();
-  seedAnimalsBox.hidden = missingSeed.length === 0;
-  if (missingSeed.length > 0) {
+  seedAnimalsBox.hidden = total > 0 || missingSeed.length === 0;
+  if (total === 0 && missingSeed.length > 0) {
     if (seedAnimalsTitle) {
-      seedAnimalsTitle.textContent =
-        total === 0
-          ? "Ingen dyr i databasen endnu"
-          : `${missingSeed.length} klargjorte stambogsdyr mangler i databasen`;
+      seedAnimalsTitle.textContent = "Ingen dyr i databasen endnu";
     }
     if (seedAnimalsDesc) {
-      seedAnimalsDesc.textContent =
-        total === 0
-          ? `Indlæs de ${missingSeed.length} klargjorte dyr fra besætningen (kun dyr med både billede og stamtavle).`
-          : `Indlæs de ${missingSeed.length} manglende dyr med både billede og stamtavle. Eksisterende dyr springes automatisk over, så intet duplikeres eller overskrives.`;
+      seedAnimalsDesc.textContent = `Indlæs de ${missingSeed.length} klargjorte dyr fra besætningen (kun dyr med både billede og stamtavle).`;
     }
-    seedAnimalsBtn.textContent = `Indlæs ${missingSeed.length} manglende dyr`;
+    seedAnimalsBtn.textContent = `Indlæs ${missingSeed.length} dyr`;
   }
 
   if (total === 0) {
@@ -1364,22 +1407,16 @@ function renderAdminShowResults() {
 
   const missingSeed = getMissingSeedShowResults();
   if (seedShowsBox) {
-    seedShowsBox.hidden = missingSeed.length === 0;
-    if (missingSeed.length > 0) {
+    seedShowsBox.hidden = total > 0 || missingSeed.length === 0;
+    if (total === 0 && missingSeed.length > 0) {
       if (seedShowsTitle) {
-        seedShowsTitle.textContent =
-          total === 0
-            ? "Ingen dyrskueresultater i databasen endnu"
-            : `${missingSeed.length} historiske dyrskueresultater mangler`;
+        seedShowsTitle.textContent = "Ingen dyrskueresultater i databasen endnu";
       }
       if (seedShowsDesc) {
-        seedShowsDesc.textContent =
-          total === 0
-            ? `Indlæs gårdens ${missingSeed.length} eksisterende dyrskueresultater (2022–2026) med ét klik.`
-            : `Indlæs de ${missingSeed.length} manglende resultater fra 2022–2026. Eksisterende resultater springes over uden dubletter.`;
+        seedShowsDesc.textContent = `Indlæs gårdens ${missingSeed.length} eksisterende dyrskueresultater (2022–2026) med ét klik.`;
       }
       if (seedShowsBtn) {
-        seedShowsBtn.textContent = `Indlæs ${missingSeed.length} manglende resultater`;
+        seedShowsBtn.textContent = `Indlæs ${missingSeed.length} resultater`;
       }
     }
   }

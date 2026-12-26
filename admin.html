@@ -45,7 +45,7 @@
     <div class="admin-auth-card">
       <div class="admin-auth-brand">
         <span class="admin-auth-logo">
-          <img src="images/logo.png" alt="Damsgaard Galloway logo" />
+          <img src="images/logo.png" alt="" width="44" height="44" decoding="async" />
         </span>
         <div>
           <p class="eyebrow">Redigeringspanel</p>
@@ -54,7 +54,7 @@
       </div>
 
       <p class="muted admin-auth-intro">
-        Log ind med gårdens administrator-konto for at opdatere dyr, nyheder og kalender.
+        Log ind med gårdens administrator-konto for at opdatere dyr, nyheder, kalender og dyrskuer.
       </p>
 
       <form id="loginForm" novalidate>
@@ -65,13 +65,18 @@
             name="email"
             type="email"
             autocomplete="username"
-            placeholder="admin@eksempel.dk"
+            placeholder="damsgaard-galloway@outlook.dk"
             required
           />
         </div>
 
         <div class="form-row">
-          <label for="loginPassword">Adgangskode</label>
+          <div class="admin-label-row">
+            <label for="loginPassword">Adgangskode</label>
+            <button type="button" class="admin-reset-btn" id="forgotPasswordBtn">
+              Glemt adgangskode?
+            </button>
+          </div>
           <input
             id="loginPassword"
             name="password"
@@ -83,6 +88,7 @@
         </div>
 
         <p class="form-feedback is-error" id="loginError" role="alert" hidden></p>
+        <p class="form-feedback is-success" id="loginInfo" role="status" aria-live="polite" hidden></p>
 
         <button class="btn btn-primary btn-full" id="loginSubmitBtn" type="submit">
           Log ind <span class="btn-arrow" aria-hidden="true">&rarr;</span>
@@ -138,6 +144,36 @@
               Ændringer gemmes direkte i databasen og slår med det samme igennem på hjemmesiden.
             </p>
           </div>
+
+          <details class="admin-help">
+            <summary class="admin-help-summary">
+              <span class="admin-help-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                Hjælp til opdatering
+              </span>
+              <span class="admin-help-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="admin-help-body">
+              <ul class="admin-help-list">
+                <li>
+                  <strong>Ret eller tilføj dyr:</strong> Tryk på <em>Rediger</em> ved et dyr eller <em>+ Nyt dyr</em>. Sæt flueben i <em>Til salg</em>, når dyret skal vises på salgssiden, og tryk <em>Gem dyr</em>.
+                </li>
+                <li>
+                  <strong>Billeder og stamtavler fra telefonen:</strong> Brug <em>Upload billede</em> eller <em>Upload stamtavle (PDF/billede)</em> direkte fra kamerarullen. Billeder tilpasses automatisk til hjemmesiden.
+                </li>
+                <li>
+                  <strong>Nyheder, kalender og dyrskuer:</strong> Skift mellem de fire faner herunder. Når du gemmer eller sletter, opdateres hjemmesiden med det samme.
+                </li>
+                <li>
+                  <strong>Brug for hjælp?</strong> Driller noget, eller mangler du et tidligere dyr, så ring eller skriv bare til Filip.
+                </li>
+              </ul>
+            </div>
+          </details>
         </div>
 
         <!-- Status-besked (toast/banner) -->
@@ -372,7 +408,7 @@
                       </div>
 
                       <select id="animalPedigreeSelect" class="admin-pedigree-select">
-                        <option value="">— Vælg eksisterende stamtavle —</option>
+                        <option value="">Vælg eksisterende stamtavle</option>
                       </select>
 
                       <div class="admin-upload-controls">
