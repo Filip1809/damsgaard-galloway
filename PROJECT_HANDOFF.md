@@ -1,8 +1,8 @@
 # PROJECT_HANDOFF: Damsgaard Galloway
 
-> **Status lige nu:** **Fase 5 (præ-lanceringspolering) er afsluttet og merget til `main`.** Grundsiden, det mor-venlige admin-panel (4 faner, "Glemt adgangskode?", skjulte seed-bannere ved data og indbygget "Hjælp til opdatering"), stamtavler, dyrskueresultater, non-blocking fonts på alle sider, stabilt `Til salg`-badge og bløde overgange/FAQ-harmonika er på plads og verificeret med 0 konsolfejl på desktop og mobil.
+> **Status lige nu:** **Lanceret på `https://damsgaard-galloway.dk`!** Grundsiden, det mor-venlige admin-panel (5 faner inkl. *Sponsorer*), stamtavler, dyrskueresultater, Cloudflare Workers-hosting (separat konto til gården), Firebase Authorised domains og opdaterede `firestore.rules` er alle på plads og offentliggjort.
 >
-> **Næste fase:** Din mor gennemgår siden og finpudser indholdet i admin (mens det gamle site fortsat ligger live på `.dk` hos one.com), og når hun siger god for den, skifter vi domænet fra one.com → Cloudflare + opdaterer de 44 SEO-URL'er + tilføjer domænet i Firebase Authorized domains.
+> **Næste (valgfri) opfølgning:** Så snart navneserverne fra one.com er slået helt igennem, kan I klikke *Indlæs Aland som sponsor* under fanen *Sponsorer* i admin, teste kontaktformularen én gang, indsende `https://damsgaard-galloway.dk/sitemap.xml` i Google Search Console, og opsige one.coms gamle webhotel/Website Builder (men **beholde** `.dk`-domænet via Punktum dk).
 
 ---
 
@@ -22,14 +22,14 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
   - `[x]` Indholdsopdateringer & sponsor-system: Nyt foto på `om-os.html` (`images/mirjam-trailer.webp`), rettet forside-besætningstal til `BES 907089`, opdateret ejertekst til *Mirjam og Hannah Damsgaard*, tilføjet `CVR 28593477`, skiftet mobil til `+45 50 67 17 02`, indlagt redaktionelt kreditlink til `filipdamsgaard.dk` i footeren, og bygget adaptiv sponsorsektion på forside + `om-os.html#sponsorer` med 5. fane ("Sponsorer") i `admin.html` / `admin.js` og udvidede regler i `firestore.rules`.
   - `[x]` Præ-lancerings-QA & performance-pass: Konverteret `hero-galloway.jpg` og `naturpleje.jpg` til WebP (`hero-galloway.webp` preloaded med `fetchpriority="high"`), tilføjet eksplicitte `width`/`height` på alle statiske billeder og footer-logoer, tilføjet Cloudflare `_headers` (sikkerhed + caching), renset tankestreger i brødtekst, og verificeret alle 10 sider på `390px` / `768px` / `1440px` med 0 konsolfejl, 0 404-fejl og 0 overflow.
 - `[>] Fase 6: Motorrumstjek & mors gennemgang`:
-  - `[ ]` Offentliggøre den opdaterede `firestore.rules` (inkl. `sponsors`) i Firebase Console og klikke *Indlæs Aland som sponsor* under fanen **Sponsorer** i `admin.html`.
-  - `[ ]` Bekræfte at live Firestore-data (`animals`, `news`, `events`, `showResults`, `sponsors`) matcher gårdens aktuelle besætning, salgsdyr og sponsorer efter mors redigering.
+  - `[x]` Offentliggøre den opdaterede `firestore.rules` (inkl. `sponsors`) i Firebase Console.
+  - `[ ]` Klikke *Indlæs Aland som sponsor* under fanen **Sponsorer** i `admin.html` og tjekke at live Firestore-data (`animals`, `news`, `events`, `showResults`, `sponsors`) passer.
   - `[ ]` Bekræfte at Web3Forms-nøglen i `kontakt.html` sender henvendelser til `damsgaard-galloway@outlook.dk` (test-afsendelse).
-- `[>] Fase 7: Domæneskift & lancering (one.com → Cloudflare)`:
+- `[x] Fase 7: Domæneskift & lancering (one.com → Cloudflare)`:
   - `[x]` Oprettet separat Cloudflare-konto til gården (`damsgaard-galloway@outlook.dk` + Filip som Super Admin) og deployet `damsgaard-galloway` på Cloudflare Workers (`wrangler.jsonc` + `.assetsignore`).
   - `[x]` Opdateret alle 44 SEO-URL'er i de 8 HTML-sider, `robots.txt`, `sitemap.xml` og `README.md` til `https://damsgaard-galloway.dk/`.
-  - `[ ]` Tilføje `damsgaard-galloway.dk` i Cloudflare (**Add a domain → Free**), skifte de 2 navneservere i one.com Kontrolpanel (**DNS settings → Name servers**), og koble `damsgaard-galloway.dk` + `www.damsgaard-galloway.dk` på Workerens **Domains & Routes**.
-  - `[ ]` Tilføje både `damsgaard-galloway.dk` og `www.damsgaard-galloway.dk` i **Firebase Console → Authentication → Settings → Authorized domains** (og klikke **Publish** på `firestore.rules`).
+  - `[x]` Tilføjet `damsgaard-galloway.dk` i Cloudflare, slettet gamle one.com `A`/`AAAA`-records, sat `curt.ns.cloudflare.com` & `vivienne.ns.cloudflare.com` i one.com, og koblet `damsgaard-galloway.dk` + `www.damsgaard-galloway.dk` på Workerens **Custom Domains**.
+  - `[x]` Tilføjet både `damsgaard-galloway.dk` og `www.damsgaard-galloway.dk` i **Firebase Console → Authentication → Settings → Authorised domains** og trykket **Publish** på `firestore.rules`.
   - `[ ]` Indsende `https://damsgaard-galloway.dk/sitemap.xml` i Google Search Console og teste delingskort på Facebook/LinkedIn.
 
 ---
