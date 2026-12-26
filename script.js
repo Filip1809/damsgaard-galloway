@@ -16,6 +16,7 @@ import {
   parseEventDateParts
 } from "./firebase-config.js";
 
+const SALE_COUNT_STORAGE_KEY = "dg_sale_count";
 let animals = [];
 let news = [];
 let events = [];
@@ -24,6 +25,41 @@ let currentAnimalFilter = "alle";
 let currentShowYear = null;
 let revealObserver = null;
 let refreshNavIndicatorFn = null;
+
+function applySaleBadges(saleCount) {
+  const count = Number.isFinite(Number(saleCount)) ? Number(saleCount) : 0;
+  const headerSaleCount = document.getElementById("headerSaleCount");
+  const mobileSaleCount = document.getElementById("mobileSaleCount");
+
+  [headerSaleCount, mobileSaleCount].forEach((badge) => {
+    if (!badge) return;
+    if (count > 0) {
+      badge.textContent = String(count);
+      badge.hidden = false;
+    } else {
+      badge.textContent = "";
+      badge.hidden = true;
+    }
+  });
+}
+
+function hydrateSaleBadgesFromCache() {
+  try {
+    const cached = sessionStorage.getItem(SALE_COUNT_STORAGE_KEY);
+    if (cached !== null) {
+      applySaleBadges(Number(cached));
+    }
+  } catch {
+    // sessionStorage kan være blokeret i privat tilstand
+  }
+}
+
+function animateSoftSwap(el) {
+  if (!el) return;
+  el.classList.remove("is-swapping");
+  el.offsetHeight;
+  el.classList.add("is-swapping");
+}
 
 // ---------- Hjælpefunktion til kontakt-URL ----------
 function buildContactUrl(emne = "", besked = "") {
@@ -62,6 +98,7 @@ function markActiveNavigation() {
 }
 
 markActiveNavigation();
+hydrateSaleBadgesFromCache();
 
 // ---------- Glidende "floating pill"-indikator i topmenuen ----------
 function initNavIndicator() {
@@ -170,21 +207,17 @@ function createEmptySaleMarkup() {
 }
 
 // ---------- Opdater "Til salg"-tæller i menuen ----------
-function updateSaleBadges() {
+function updateSaleBadges(persist = true) {
   const saleCount = animals.filter((a) => Boolean(a.forSale)).length;
-  const headerSaleCount = document.getElementById("headerSaleCount");
-  const mobileSaleCount = document.getElementById("mobileSaleCount");
+  applySaleBadges(saleCount);
 
-  [headerSaleCount, mobileSaleCount].forEach((badge) => {
-    if (!badge) return;
-    if (saleCount > 0) {
-      badge.textContent = String(saleCount);
-      badge.hidden = false;
-    } else {
-      badge.textContent = "";
-      badge.hidden = true;
+  if (persist) {
+    try {
+      sessionStorage.setItem(SALE_COUNT_STORAGE_KEY, String(saleCount));
+    } catch {
+      // ignorer lagringsfejl
     }
-  });
+  }
 
   if (refreshNavIndicatorFn) {
     requestAnimationFrame(refreshNavIndicatorFn);
@@ -336,12 +369,14 @@ if (animalGrid) {
   filterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const filter = btn.dataset.filter;
+      if (filter === currentAnimalFilter) return;
       filterButtons.forEach((b) => {
         const active = b.dataset.filter === filter;
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-selected", String(active));
       });
       renderAnimals(filter);
+      animateSoftSwap(animalGrid);
     });
   });
 }
@@ -613,7 +648,10 @@ if (showResultsFilterBar) {
     const btn = e.target.closest("[data-show-year]");
     if (!btn) return;
     const val = btn.dataset.showYear;
-    renderShowResults(val === "alle" ? "alle" : Number(val));
+    const nextYear = val === "alle" ? "alle" : Number(val);
+    if (nextYear === currentShowYear) return;
+    renderShowResults(nextYear);
+    animateSoftSwap(showResultsList);
   });
 }
 
@@ -745,7 +783,6 @@ async function loadDynamicContent() {
   tasks.push(
     fetchAnimals().catch((err) => {
       console.error("Fejl ved hentning af animals fra Firestore:", err);
-      updateSaleBadges();
       showLoadError(homeSaleGrid, "dyr til salg");
       showLoadError(animalGrid, "besætningen");
       showLoadError(saleGrid, "dyr til salg");
@@ -831,13 +868,19 @@ function openNewsModal(id) {
   }
 
   newsModal.hidden = false;
+  requestAnimationFrame(() => newsModal.classList.add("is-open"));
   document.body.style.overflow = "hidden";
 }
 
 function closeNewsModal() {
   if (!newsModal || newsModal.hidden) return;
-  newsModal.hidden = true;
+  newsModal.classList.remove("is-open");
   document.body.style.overflow = "";
+  setTimeout(() => {
+    if (!newsModal.classList.contains("is-open")) {
+      newsModal.hidden = true;
+    }
+  }, 260);
 }
 
 if (newsModal) {
@@ -929,6 +972,7 @@ function openAnimalModal(id) {
   }
 
   animalModal.hidden = false;
+  requestAnimationFrame(() => animalModal.classList.add("is-open"));
   document.body.style.overflow = "hidden";
 
   const inquireBtn = document.getElementById("modalInquireBtn");
@@ -939,12 +983,18 @@ function openAnimalModal(id) {
 
 function closeAnimalModal() {
   if (!animalModal || animalModal.hidden) return;
-  animalModal.hidden = true;
+  animalModal.classList.remove("is-open");
   document.body.style.overflow = "";
-  if (lastAnimalModalTrigger && typeof lastAnimalModalTrigger.focus === "function") {
-    lastAnimalModalTrigger.focus();
-  }
+  const triggerToRestore = lastAnimalModalTrigger;
   lastAnimalModalTrigger = null;
+  setTimeout(() => {
+    if (!animalModal.classList.contains("is-open")) {
+      animalModal.hidden = true;
+      if (triggerToRestore && typeof triggerToRestore.focus === "function") {
+        triggerToRestore.focus();
+      }
+    }
+  }, 260);
 }
 
 if (animalModal) {
@@ -1161,10 +1211,25 @@ if (siteHeader) {
   siteHeader.appendChild(scrollProgressBar);
 }
 
+if (toTop) {
+  toTop.hidden = false;
+  const isFieldEl = (el) => el && el.matches && el.matches("input, textarea, select");
+  document.addEventListener("focusin", (e) => {
+    if (isFieldEl(e.target)) toTop.classList.add("is-suppressed");
+  });
+  document.addEventListener("focusout", () => {
+    setTimeout(() => {
+      if (!isFieldEl(document.activeElement)) {
+        toTop.classList.remove("is-suppressed");
+      }
+    }, 60);
+  });
+}
+
 function updateScrollUI() {
   const y = window.scrollY;
   if (siteHeader) siteHeader.classList.toggle("is-scrolled", y > 20);
-  if (toTop) toTop.hidden = y < 480;
+  if (toTop) toTop.classList.toggle("is-visible", y >= 480);
   if (scrollProgressBar) {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const progress = docHeight > 0 ? Math.min(Math.max(y / docHeight, 0), 1) : 0;
@@ -1253,8 +1318,8 @@ function initScrollReveal(scope = document) {
         });
       },
       {
-        threshold: 0.03,
-        rootMargin: "0px 0px 40px 0px"
+        threshold: 0.01,
+        rootMargin: "0px 0px 120px 0px"
       }
     );
   }
