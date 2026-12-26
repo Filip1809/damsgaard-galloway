@@ -25,13 +25,12 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
   - `[ ]` Offentliggøre den opdaterede `firestore.rules` (inkl. `sponsors`) i Firebase Console og klikke *Indlæs Aland som sponsor* under fanen **Sponsorer** i `admin.html`.
   - `[ ]` Bekræfte at live Firestore-data (`animals`, `news`, `events`, `showResults`, `sponsors`) matcher gårdens aktuelle besætning, salgsdyr og sponsorer efter mors redigering.
   - `[ ]` Bekræfte at Web3Forms-nøglen i `kontakt.html` sender henvendelser til `damsgaard-galloway@outlook.dk` (test-afsendelse).
-- `[ ] Fase 7: Domæneskift & lancering (one.com → Cloudflare)`:
-  - `[ ]` **E-mail-tjek hos one.com:** Bekræfte at der ikke bruges aktive e-mailadresser på `.dk`-domænet (gården bruger `damsgaard-galloway@outlook.dk`), eller kopiere MX/SPF/DKIM-records med over til Cloudflare før navneserverskift.
-  - `[ ]` Oprette Cloudflare Pages-projekt koblet til `Filip1809/damsgaard-galloway` (`main`) og opsætte `www` → apex redirect + SSL.
-  - `[ ]` Peke navneservere fra one.com over til Cloudflare (zero-downtime skift væk fra den gamle hjemmeside).
-  - `[ ]` Opdatere alle 44 `filip1809.github.io/damsgaard-galloway/`-URL'er i de 8 HTML-sider, `robots.txt`, `sitemap.xml` og `README.md` til det rigtige `.dk`-domæne i ét rent commit.
-  - `[ ]` Tilføje både apex- og `www`-domænet i **Firebase Console → Authentication → Settings → Authorized domains**.
-  - `[ ]` Indsende det nye `sitemap.xml` i Google Search Console og teste delingskort på Facebook/LinkedIn.
+- `[>] Fase 7: Domæneskift & lancering (one.com → Cloudflare)`:
+  - `[x]` Oprettet separat Cloudflare-konto til gården (`damsgaard-galloway@outlook.dk` + Filip som Super Admin) og deployet `damsgaard-galloway` på Cloudflare Workers (`wrangler.jsonc` + `.assetsignore`).
+  - `[x]` Opdateret alle 44 SEO-URL'er i de 8 HTML-sider, `robots.txt`, `sitemap.xml` og `README.md` til `https://damsgaard-galloway.dk/`.
+  - `[ ]` Tilføje `damsgaard-galloway.dk` i Cloudflare (**Add a domain → Free**), skifte de 2 navneservere i one.com Kontrolpanel (**DNS settings → Name servers**), og koble `damsgaard-galloway.dk` + `www.damsgaard-galloway.dk` på Workerens **Domains & Routes**.
+  - `[ ]` Tilføje både `damsgaard-galloway.dk` og `www.damsgaard-galloway.dk` i **Firebase Console → Authentication → Settings → Authorized domains** (og klikke **Publish** på `firestore.rules`).
+  - `[ ]` Indsende `https://damsgaard-galloway.dk/sitemap.xml` i Google Search Console og teste delingskort på Facebook/LinkedIn.
 
 ---
 
@@ -51,7 +50,7 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
 | **Cloudinary** | Upload og optimering af nye billeder & stamtavler | Cloud `kextcczj` / preset `damsgaard_admin` | Cloudinary Console |
 | **Web3Forms** | Kontaktformular i `kontakt.html` | `access_key` i `kontakt.html` | Web3Forms / tilknyttet e-mail |
 | **GitHub** | Kodebase & versionsstyring | `Filip1809/damsgaard-galloway` | GitHub (`main` + arbejdsbranches) |
-| **one.com + Cloudflare** | Eksisterende `.dk`-domæne (pt. gammelt site på one.com) → Cloudflare Pages, DNS & SSL | *(udfyldes ved cutover)* | one.com / Punktum dk + Cloudflare |
+| **one.com + Cloudflare** | Domæne `damsgaard-galloway.dk` (one.com → Cloudflare Workers, DNS & SSL) | `damsgaard-galloway.dk` | one.com / Punktum dk + Cloudflare |
 
 ---
 
