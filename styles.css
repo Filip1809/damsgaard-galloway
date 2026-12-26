@@ -2154,10 +2154,10 @@ p {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.faq-item[open] {
+.faq-item[open]:not(.is-closing) {
   border-color: var(--wheat);
   box-shadow: 0 12px 30px rgba(20, 35, 24, 0.06);
 }
@@ -2174,6 +2174,11 @@ p {
   font-weight: 600;
   color: var(--forest);
   cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.faq-item summary:hover {
+  background: rgba(244, 239, 228, 0.45);
 }
 
 .faq-item summary::-webkit-details-marker {
@@ -2185,10 +2190,10 @@ p {
   height: 20px;
   color: var(--terracotta);
   flex-shrink: 0;
-  transition: transform 0.25s ease;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.faq-item[open] .faq-chevron {
+.faq-item[open]:not(.is-closing) .faq-chevron {
   transform: rotate(180deg);
 }
 
@@ -2197,7 +2202,6 @@ p {
   font-size: 0.95rem;
   line-height: 1.7;
   color: var(--muted);
-  animation: dgSoftSwap 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .faq-answer p {

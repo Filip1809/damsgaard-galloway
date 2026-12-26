@@ -1383,4 +1383,115 @@ function initScrollReveal(scope = document) {
 }
 
 initScrollReveal(document);
+initSmoothFaqAccordion();
 loadDynamicContent();
+
+// ---------- Glidende FAQ-harmonika (til-salg.html) ----------
+function initSmoothFaqAccordion() {
+  const faqItems = Array.from(document.querySelectorAll(".faq-list .faq-item"));
+  if (!faqItems.length) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const animations = new WeakMap();
+
+  function cancelAnim(item) {
+    const active = animations.get(item);
+    if (active) {
+      active.heightAnim?.cancel();
+      active.contentAnim?.cancel();
+      animations.delete(item);
+    }
+  }
+
+  function closeItem(item) {
+    if (!item.open || item.classList.contains("is-closing")) return;
+    const summary = item.querySelector("summary");
+    const answer = item.querySelector(".faq-answer");
+    if (!summary || !answer || prefersReduced || typeof item.animate !== "function") {
+      item.open = false;
+      item.classList.remove("is-closing");
+      item.style.height = "";
+      return;
+    }
+
+    cancelAnim(item);
+    const startHeight = `${item.offsetHeight}px`;
+    const endHeight = `${summary.offsetHeight + (item.offsetHeight - item.clientHeight)}px`;
+    item.classList.add("is-closing");
+    item.style.height = startHeight;
+
+    const heightAnim = item.animate(
+      { height: [startHeight, endHeight] },
+      { duration: 260, easing }
+    );
+    const contentAnim = answer.animate(
+      { opacity: [1, 0], transform: ["translateY(0)", "translateY(-4px)"] },
+      { duration: 180, easing }
+    );
+
+    animations.set(item, { heightAnim, contentAnim });
+    heightAnim.onfinish = () => {
+      item.open = false;
+      item.classList.remove("is-closing");
+      item.style.height = "";
+      animations.delete(item);
+    };
+  }
+
+  function openItem(item) {
+    const summary = item.querySelector("summary");
+    const answer = item.querySelector(".faq-answer");
+    const parentList = item.closest(".faq-list");
+
+    if (parentList) {
+      parentList.querySelectorAll(".faq-item[open]").forEach((sibling) => {
+        if (sibling !== item) closeItem(sibling);
+      });
+    }
+
+    if (!summary || !answer || prefersReduced || typeof item.animate !== "function") {
+      item.classList.remove("is-closing");
+      item.open = true;
+      item.style.height = "";
+      return;
+    }
+
+    cancelAnim(item);
+    const startHeight = `${item.offsetHeight}px`;
+    item.classList.remove("is-closing");
+    item.style.height = "";
+    item.open = true;
+    const endHeight = `${item.offsetHeight}px`;
+    item.style.height = startHeight;
+
+    const heightAnim = item.animate(
+      { height: [startHeight, endHeight] },
+      { duration: 320, easing }
+    );
+    const contentAnim = answer.animate(
+      { opacity: [0, 1], transform: ["translateY(-6px)", "translateY(0)"] },
+      { duration: 280, easing }
+    );
+
+    animations.set(item, { heightAnim, contentAnim });
+    heightAnim.onfinish = () => {
+      item.style.height = "";
+      animations.delete(item);
+    };
+  }
+
+  faqItems.forEach((item) => {
+    const summary = item.querySelector("summary");
+    if (!summary) return;
+    summary.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (item.open && !item.classList.contains("is-closing")) {
+        closeItem(item);
+      } else {
+        openItem(item);
+      }
+    });
+  });
+}
