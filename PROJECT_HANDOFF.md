@@ -2,7 +2,7 @@
 
 > **Status lige nu:** **Fase 5 (præ-lanceringspolering) er afsluttet og merget til `main`.** Grundsiden, det mor-venlige admin-panel (4 faner, "Glemt adgangskode?", skjulte seed-bannere ved data og indbygget "Hjælp til opdatering"), stamtavler, dyrskueresultater, non-blocking fonts på alle sider, stabilt `Til salg`-badge og bløde overgange/FAQ-harmonika er på plads og verificeret med 0 konsolfejl på desktop og mobil.
 >
-> **Næste fase:** Hurtigt motorrumstjek sammen med mor (Web3Forms + Firebase-login) og derefter kobling af eget `.dk`-domæne (Simply.com → Cloudflare + opdatering af SEO-URL'er + Firebase Authorized domains).
+> **Næste fase:** Din mor gennemgår siden og finpudser indholdet i admin (mens det gamle site fortsat ligger live på `.dk` hos one.com), og når hun siger god for den, skifter vi domænet fra one.com → Cloudflare + opdaterer de 44 SEO-URL'er + tilføjer domænet i Firebase Authorized domains.
 
 ---
 
@@ -20,16 +20,17 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
   - `[x]` Mor-venlig finpudsning af `admin.html` / `admin.js`: "Glemt adgangskode?" (dansk e-mail via Firebase Auth), skjulte seed-import-bannere når databasen allerede har data, opdateret login-tekst med *dyrskuer*, og indbygget fold-ud "Hjælp til opdatering".
   - `[x]` Live visuel og funktionel gennemgang i browseren på desktop (1440px) og mobil (390px) + smoothness-pass (bløde sideskift med fast header på tværs af browsere, `sessionStorage`-stabilt `Til salg`-badge, bløde modaler/filtre og glidende enkelt-åben FAQ-harmonika på `til-salg.html`, portrætbeskæring på `nyheder.html`, kompakt mobil `↑`-knap og kortere `Emne`-placeholder).
   - `[x]` Indholdsopdateringer & sponsor-system: Nyt foto på `om-os.html` (`images/mirjam-trailer.webp`), rettet forside-besætningstal til `BES 907089`, opdateret ejertekst til *Mirjam og Hannah Damsgaard*, tilføjet `CVR 28593477`, skiftet mobil til `+45 50 67 17 02`, indlagt redaktionelt kreditlink til `filipdamsgaard.dk` i footeren, og bygget adaptiv sponsorsektion på forside + `om-os.html#sponsorer` med 5. fane ("Sponsorer") i `admin.html` / `admin.js` og udvidede regler i `firestore.rules`.
-- `[>] Fase 6: Motorrumstjek & aflevering til mor`:
-  - `[ ]` Bekræfte/oprette din mors egen admin-konto i Firebase Authentication og teste både login og "Glemt adgangskode?".
-  - `[ ]` Verificere at live Firestore-data (`animals`, `news`, `events`, `showResults`, `sponsors`) matcher gårdens aktuelle besætning, salgsdyr og sponsorer.
-  - `[ ]` Bekræfte at Web3Forms-nøglen i `kontakt.html` sender henvendelser til `damsgaard-galloway@outlook.dk` (test-afsendelse).
+  - `[x]` Præ-lancerings-QA & performance-pass: Konverteret `hero-galloway.jpg` og `naturpleje.jpg` til WebP (`hero-galloway.webp` preloaded med `fetchpriority="high"`), tilføjet eksplicitte `width`/`height` på alle statiske billeder og footer-logoer, tilføjet Cloudflare `_headers` (sikkerhed + caching), renset tankestreger i brødtekst, og verificeret alle 10 sider på `390px` / `768px` / `1440px` med 0 konsolfejl, 0 404-fejl og 0 overflow.
+- `[>] Fase 6: Motorrumstjek & mors gennemgang`:
   - `[ ]` Offentliggøre den opdaterede `firestore.rules` (inkl. `sponsors`) i Firebase Console og klikke *Indlæs Aland som sponsor* under fanen **Sponsorer** i `admin.html`.
-- `[ ] Fase 7: Eget domæne & lancering (Simply.com → Cloudflare)`:
-  - `[ ]` Købe det valgte `.dk`-domæne på Simply.com og pege navneservere over til Cloudflare (samme opsætning som `filipdamsgaard.dk`).
-  - `[ ]` Oprette Cloudflare Workers/Pages-deploy koblet til `main`-branchen og sætte `www`-redirect op.
-  - `[ ]` Opdatere alle `filip1809.github.io/damsgaard-galloway/`-URL'er i de 8 HTML-sider, `robots.txt`, `sitemap.xml` og `README.md` til det nye domæne.
-  - `[ ]` Tilføje det nye domæne i **Firebase Console → Authentication → Settings → Authorized domains**.
+  - `[ ]` Bekræfte at live Firestore-data (`animals`, `news`, `events`, `showResults`, `sponsors`) matcher gårdens aktuelle besætning, salgsdyr og sponsorer efter mors redigering.
+  - `[ ]` Bekræfte at Web3Forms-nøglen i `kontakt.html` sender henvendelser til `damsgaard-galloway@outlook.dk` (test-afsendelse).
+- `[ ] Fase 7: Domæneskift & lancering (one.com → Cloudflare)`:
+  - `[ ]` **E-mail-tjek hos one.com:** Bekræfte at der ikke bruges aktive e-mailadresser på `.dk`-domænet (gården bruger `damsgaard-galloway@outlook.dk`), eller kopiere MX/SPF/DKIM-records med over til Cloudflare før navneserverskift.
+  - `[ ]` Oprette Cloudflare Pages-projekt koblet til `Filip1809/damsgaard-galloway` (`main`) og opsætte `www` → apex redirect + SSL.
+  - `[ ]` Peke navneservere fra one.com over til Cloudflare (zero-downtime skift væk fra den gamle hjemmeside).
+  - `[ ]` Opdatere alle 44 `filip1809.github.io/damsgaard-galloway/`-URL'er i de 8 HTML-sider, `robots.txt`, `sitemap.xml` og `README.md` til det rigtige `.dk`-domæne i ét rent commit.
+  - `[ ]` Tilføje både apex- og `www`-domænet i **Firebase Console → Authentication → Settings → Authorized domains**.
   - `[ ]` Indsende det nye `sitemap.xml` i Google Search Console og teste delingskort på Facebook/LinkedIn.
 
 ---
@@ -50,7 +51,7 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
 | **Cloudinary** | Upload og optimering af nye billeder & stamtavler | Cloud `kextcczj` / preset `damsgaard_admin` | Cloudinary Console |
 | **Web3Forms** | Kontaktformular i `kontakt.html` | `access_key` i `kontakt.html` | Web3Forms / tilknyttet e-mail |
 | **GitHub** | Kodebase & versionsstyring | `Filip1809/damsgaard-galloway` | GitHub (`main` + arbejdsbranches) |
-| **Simply.com + Cloudflare** | `.dk`-domæne, DNS, SSL og auto-deploy | *(udfyldes når domænet er købt)* | Simply.com / Punktum dk + Cloudflare |
+| **one.com + Cloudflare** | Eksisterende `.dk`-domæne (pt. gammelt site på one.com) → Cloudflare Pages, DNS & SSL | *(udfyldes ved cutover)* | one.com / Punktum dk + Cloudflare |
 
 ---
 
