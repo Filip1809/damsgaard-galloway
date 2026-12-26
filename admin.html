@@ -54,7 +54,7 @@
       </div>
 
       <p class="muted admin-auth-intro">
-        Log ind med gårdens administrator-konto for at opdatere dyr, nyheder, kalender og dyrskuer.
+        Log ind med gårdens administrator-konto for at opdatere dyr, nyheder, kalender, dyrskuer og sponsorer.
       </p>
 
       <form id="loginForm" novalidate>
@@ -166,7 +166,7 @@
                   <strong>Billeder og stamtavler fra telefonen:</strong> Brug <em>Upload billede</em> eller <em>Upload stamtavle (PDF/billede)</em> direkte fra kamerarullen. Billeder tilpasses automatisk til hjemmesiden.
                 </li>
                 <li>
-                  <strong>Nyheder, kalender og dyrskuer:</strong> Skift mellem de fire faner herunder. Når du gemmer eller sletter, opdateres hjemmesiden med det samme.
+                  <strong>Nyheder, kalender, dyrskuer og sponsorer:</strong> Skift mellem de fem faner herunder. Når du gemmer eller sletter, opdateres hjemmesiden med det samme.
                 </li>
                 <li>
                   <strong>Brug for hjælp?</strong> Driller noget, eller mangler du et tidligere dyr, så ring eller skriv bare til Filip.
@@ -179,7 +179,7 @@
         <!-- Status-besked (toast/banner) -->
         <div class="admin-notice" id="adminNotice" role="status" aria-live="polite" hidden></div>
 
-        <!-- 4 faner -->
+        <!-- 5 faner -->
         <nav class="admin-tabs" role="tablist" aria-label="Redigeringsfaner">
           <button
             class="admin-tab is-active"
@@ -251,6 +251,22 @@
             </svg>
             <span>Dyrskuer</span>
             <span class="admin-tab-count" id="countShows">0</span>
+          </button>
+
+          <button
+            class="admin-tab"
+            type="button"
+            role="tab"
+            id="tabBtn-sponsors"
+            aria-selected="false"
+            aria-controls="panel-sponsors"
+            data-tab="sponsors"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+            <span>Sponsorer</span>
+            <span class="admin-tab-count" id="countSponsors">0</span>
           </button>
         </nav>
 
@@ -789,6 +805,135 @@
                   <div class="admin-form-actions">
                     <button class="btn btn-primary btn-full" id="showResultSubmitBtn" type="submit">
                       Gem resultat
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== FANE 5: SPONSORER ==================== -->
+        <section
+          class="admin-panel"
+          id="panel-sponsors"
+          role="tabpanel"
+          aria-labelledby="tabBtn-sponsors"
+          hidden
+        >
+          <div class="admin-workspace">
+            <!-- Liste over sponsorer -->
+            <div class="admin-list-col">
+              <div class="admin-col-head">
+                <div>
+                  <h2>Samarbejdspartnere &amp; sponsorer</h2>
+                  <p class="muted admin-col-sub" id="sponsorsSummaryStats">Henter sponsorer...</p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="newSponsorBtn">
+                  + Ny sponsor
+                </button>
+              </div>
+
+              <div class="admin-seed-box" id="seedSponsorsBox" hidden>
+                <div>
+                  <h3>Ingen sponsorer i databasen endnu</h3>
+                  <p class="muted">
+                    Indlæs Din Hjemmeslagter ALAND som jeres første sponsor med ét klik, så du let kan redigere eller tilføje flere.
+                  </p>
+                </div>
+                <button class="btn btn-primary btn-sm" type="button" id="seedSponsorsBtn">
+                  Indlæs Aland som sponsor
+                </button>
+              </div>
+
+              <div class="admin-item-list" id="adminSponsorsList"></div>
+            </div>
+
+            <!-- Formular: Opret / redigér sponsor -->
+            <div class="admin-form-col">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2 id="sponsorFormTitle">Tilføj ny sponsor</h2>
+                  <button class="btn-link" type="button" id="sponsorCancelEditBtn" hidden>
+                    Annuller
+                  </button>
+                </div>
+
+                <form id="sponsorForm" novalidate>
+                  <input type="hidden" id="sponsorId" />
+
+                  <div class="form-row">
+                    <label for="sponsorName">Navn på sponsor *</label>
+                    <input
+                      id="sponsorName"
+                      type="text"
+                      maxlength="120"
+                      placeholder="Fx Din Hjemmeslagter ALAND"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="sponsorTagline">Kort undertitel / område</label>
+                    <input
+                      id="sponsorTagline"
+                      type="text"
+                      maxlength="140"
+                      placeholder="Fx Mobil hjemmeslagter · Ca. 150 km radius fra Horsens"
+                    />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="sponsorDescription">Kort beskrivelse</label>
+                    <textarea
+                      id="sponsorDescription"
+                      rows="3"
+                      maxlength="800"
+                      placeholder="Skriv et par korte linjer om sponsoren og hvad de hjælper med."
+                    ></textarea>
+                  </div>
+
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="sponsorPhone">Telefon (valgfrit)</label>
+                      <input
+                        id="sponsorPhone"
+                        type="tel"
+                        maxlength="40"
+                        placeholder="Fx +45 71 32 21 37"
+                      />
+                    </div>
+                    <div class="form-row">
+                      <label for="sponsorWebsite">Hjemmeside (valgfrit)</label>
+                      <input
+                        id="sponsorWebsite"
+                        type="url"
+                        maxlength="1000"
+                        placeholder="https://eksempel.dk"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <label for="sponsorImageFile">Logo eller sponsorbillede</label>
+                    <div class="upload-box">
+                      <input id="sponsorImageFile" type="file" accept="image/*" />
+                      <input id="sponsorImageUrl" type="hidden" />
+                      <p class="upload-status" id="sponsorUploadStatus">
+                        Vælg et billede fra telefon eller computer (uploades automatisk).
+                      </p>
+                      <div class="upload-preview" id="sponsorPreviewWrap" hidden>
+                        <img id="sponsorPreviewImg" alt="Forhåndsvisning af sponsorbillede" />
+                        <button type="button" class="btn-link" id="sponsorRemoveImgBtn">
+                          Fjern billede
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="admin-form-actions">
+                    <button class="btn btn-primary btn-full" id="sponsorSubmitBtn" type="submit">
+                      Gem sponsor
                     </button>
                   </div>
                 </form>

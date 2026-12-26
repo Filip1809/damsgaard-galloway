@@ -84,6 +84,18 @@ export function safePedigreeUrl(url) {
   return trimmed;
 }
 
+export function safeWebsiteUrl(url) {
+  const trimmed = String(url ?? "").trim();
+  if (!trimmed || trimmed.length > 1000) return "";
+  if (/^(javascript|vbscript|data):/i.test(trimmed)) return "";
+  return /^https:\/\/.+/.test(trimmed) ? trimmed : "";
+}
+
+export function safeTelHref(phone) {
+  const cleaned = String(phone ?? "").replace(/[^\d+]/g, "");
+  return cleaned.replace(/\D/g, "").length >= 6 ? `tel:${cleaned}` : "";
+}
+
 // ---------- Dansk datoformatering fra ISO (YYYY-MM-DD) ----------
 const DANISH_MONTHS = [
   "januar",

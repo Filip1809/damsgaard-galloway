@@ -804,3 +804,15 @@ export const SEED_SHOW_RESULTS = [
     note: "Topkarakter · Ærespræmie · Bedste Hundyr"
   }
 ];
+
+export const SEED_SPONSORS = [
+  {
+    name: "Din Hjemmeslagter ALAND",
+    tagline: "Mobil hjemmeslagter · Ca. 150 km radius fra Horsens",
+    description:
+      "Mere end 10 års erfaring som slagter med fokus på kvalitet, dyrevelfærd, ordentlighed og hygiejne. Udfører hjemmeslagtning af kreatur, får og lam, svin, ged samt nødslagtning.",
+    image: "images/sponsor-aland.webp",
+    phone: "+45 71 32 21 37",
+    website: ""
+  }
+];

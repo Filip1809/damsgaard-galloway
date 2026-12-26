@@ -26,6 +26,7 @@ import {
   escapeHtml,
   safeImageUrl,
   safePedigreeUrl,
+  safeWebsiteUrl,
   formatDanishDate,
   parseEventDateParts,
   uploadToCloudinary,
@@ -37,7 +38,8 @@ import {
   SEED_ANIMALS,
   SEED_NEWS,
   SEED_EVENTS,
-  SEED_SHOW_RESULTS
+  SEED_SHOW_RESULTS,
+  SEED_SPONSORS
 } from "./seed-data.js";
 
 const auth = getAuth(app);
@@ -48,11 +50,13 @@ let animals = [];
 let news = [];
 let events = [];
 let showResults = [];
+let sponsors = [];
 let activeTab = "animals";
 let noticeTimer = null;
 let animalUploading = false;
 let pedigreeUploading = false;
 let newsUploading = false;
+let sponsorUploading = false;
 
 // ---------- DOM: Auth & shell ----------
 const adminBoot = document.getElementById("adminBoot");
@@ -75,12 +79,14 @@ const tabPanels = {
   animals: document.getElementById("panel-animals"),
   news: document.getElementById("panel-news"),
   events: document.getElementById("panel-events"),
-  shows: document.getElementById("panel-shows")
+  shows: document.getElementById("panel-shows"),
+  sponsors: document.getElementById("panel-sponsors")
 };
 const countAnimals = document.getElementById("countAnimals");
 const countNews = document.getElementById("countNews");
 const countEvents = document.getElementById("countEvents");
 const countShows = document.getElementById("countShows");
+const countSponsors = document.getElementById("countSponsors");
 
 // ---------- DOM: Animals ----------
 const animalSummaryStats = document.getElementById("animalSummaryStats");
@@ -180,6 +186,29 @@ const showResultAnimalNameInput = document.getElementById("showResultAnimalName"
 const showResultNoteInput = document.getElementById("showResultNote");
 const showResultSubmitBtn = document.getElementById("showResultSubmitBtn");
 
+// ---------- DOM: Sponsors ----------
+const sponsorsSummaryStats = document.getElementById("sponsorsSummaryStats");
+const seedSponsorsBox = document.getElementById("seedSponsorsBox");
+const seedSponsorsBtn = document.getElementById("seedSponsorsBtn");
+const adminSponsorsList = document.getElementById("adminSponsorsList");
+const newSponsorBtn = document.getElementById("newSponsorBtn");
+const sponsorForm = document.getElementById("sponsorForm");
+const sponsorFormTitle = document.getElementById("sponsorFormTitle");
+const sponsorCancelEditBtn = document.getElementById("sponsorCancelEditBtn");
+const sponsorIdInput = document.getElementById("sponsorId");
+const sponsorNameInput = document.getElementById("sponsorName");
+const sponsorTaglineInput = document.getElementById("sponsorTagline");
+const sponsorDescriptionInput = document.getElementById("sponsorDescription");
+const sponsorPhoneInput = document.getElementById("sponsorPhone");
+const sponsorWebsiteInput = document.getElementById("sponsorWebsite");
+const sponsorImageFile = document.getElementById("sponsorImageFile");
+const sponsorImageUrl = document.getElementById("sponsorImageUrl");
+const sponsorPreviewWrap = document.getElementById("sponsorPreviewWrap");
+const sponsorPreviewImg = document.getElementById("sponsorPreviewImg");
+const sponsorRemoveImgBtn = document.getElementById("sponsorRemoveImgBtn");
+const sponsorUploadStatus = document.getElementById("sponsorUploadStatus");
+const sponsorSubmitBtn = document.getElementById("sponsorSubmitBtn");
+
 // ---------- Hjælpefunktioner ----------
 function todayIsoDate() {
   const now = new Date();
@@ -267,6 +296,7 @@ onAuthStateChanged(auth, async (user) => {
     resetNewsForm();
     resetEventForm();
     resetShowResultForm();
+    resetSponsorForm();
     await loadAllCollections();
   } else {
     if (adminAppView) adminAppView.hidden = true;
@@ -359,9 +389,15 @@ if (logoutBtn) {
   });
 }
 
-// ---------- Indlæs alle 4 collections ----------
+// ---------- Indlæs alle 5 collections ----------
 async function loadAllCollections() {
-  await Promise.all([loadAnimals(), loadNews(), loadEvents(), loadShowResults()]);
+  await Promise.all([
+    loadAnimals(),
+    loadNews(),
+    loadEvents(),
+    loadShowResults(),
+    loadSponsors()
+  ]);
 }
 
 // ==========================================================
@@ -1601,6 +1637,300 @@ if (seedShowsBtn) {
       const remaining = getMissingSeedShowResults().length;
       seedShowsBtn.textContent =
         remaining > 0 ? `Indlæs ${remaining} manglende resultater` : "Alle resultater indlæst";
+    }
+  });
+}
+
+// ==========================================================
+// FANE 5: SPONSORER
+// ==========================================================
+function updateSponsorPreview(url) {
+  const safe = safeImageUrl(url);
+  if (sponsorImageUrl) sponsorImageUrl.value = safe;
+  if (safe && sponsorPreviewImg && sponsorPreviewWrap) {
+    sponsorPreviewImg.src = safe;
+    sponsorPreviewWrap.hidden = false;
+  } else if (sponsorPreviewImg && sponsorPreviewWrap) {
+    sponsorPreviewImg.removeAttribute("src");
+    sponsorPreviewWrap.hidden = true;
+  }
+}
+
+function normalizeSponsorWebsite(raw) {
+  const trimmed = String(raw ?? "").trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed.replace(/^http:\/\//i, "https://");
+  }
+  return `https://${trimmed}`;
+}
+
+function resetSponsorForm() {
+  if (!sponsorForm) return;
+  sponsorForm.reset();
+  if (sponsorIdInput) sponsorIdInput.value = "";
+  updateSponsorPreview("");
+  if (sponsorUploadStatus) {
+    sponsorUploadStatus.textContent =
+      "Vælg et billede fra telefon eller computer (uploades automatisk).";
+  }
+  if (sponsorFormTitle) sponsorFormTitle.textContent = "Tilføj ny sponsor";
+  if (sponsorSubmitBtn) sponsorSubmitBtn.textContent = "Gem sponsor";
+  if (sponsorCancelEditBtn) sponsorCancelEditBtn.hidden = true;
+}
+
+if (newSponsorBtn) {
+  newSponsorBtn.addEventListener("click", () => {
+    resetSponsorForm();
+    sponsorForm?.scrollIntoView({ behavior: "smooth", block: "start" });
+    sponsorNameInput?.focus();
+  });
+}
+
+if (sponsorCancelEditBtn) {
+  sponsorCancelEditBtn.addEventListener("click", resetSponsorForm);
+}
+
+if (sponsorRemoveImgBtn) {
+  sponsorRemoveImgBtn.addEventListener("click", () => {
+    if (sponsorImageFile) sponsorImageFile.value = "";
+    updateSponsorPreview("");
+    if (sponsorUploadStatus) sponsorUploadStatus.textContent = "Billede fjernet.";
+  });
+}
+
+if (sponsorImageFile) {
+  sponsorImageFile.addEventListener("change", async () => {
+    const file = sponsorImageFile.files?.[0];
+    if (!file) return;
+
+    sponsorUploading = true;
+    if (sponsorSubmitBtn) sponsorSubmitBtn.disabled = true;
+    if (sponsorUploadStatus) sponsorUploadStatus.textContent = "Uploader sponsorbillede...";
+
+    try {
+      const url = await uploadToCloudinary(file);
+      updateSponsorPreview(url);
+      if (sponsorUploadStatus) {
+        sponsorUploadStatus.textContent = "Billedet er uploadet og klar til at blive gemt.";
+      }
+    } catch (err) {
+      console.error(err);
+      if (sponsorUploadStatus) {
+        sponsorUploadStatus.textContent = `Upload fejlede: ${err.message}`;
+      }
+      showNotice(err.message, "error");
+    } finally {
+      sponsorUploading = false;
+      if (sponsorSubmitBtn) sponsorSubmitBtn.disabled = false;
+    }
+  });
+}
+
+async function loadSponsors() {
+  try {
+    const snap = await getDocs(collection(db, "sponsors"));
+    sponsors = snap.docs.map((docSnap) => ({
+      id: docSnap.id,
+      ...docSnap.data()
+    }));
+
+    sponsors.sort((a, b) => {
+      const timeDiff = getTimestampMillis(a.createdAt) - getTimestampMillis(b.createdAt);
+      if (timeDiff !== 0) return timeDiff;
+      return String(a.name || "").localeCompare(String(b.name || ""), "da");
+    });
+
+    renderAdminSponsors();
+  } catch (err) {
+    console.error("Fejl ved hentning af sponsors:", err);
+    if (sponsorsSummaryStats) {
+      sponsorsSummaryStats.textContent =
+        err?.code === "permission-denied"
+          ? "Offentliggør de opdaterede Firestore-regler i Firebase Console for at styre sponsorer."
+          : "Kunne ikke hente sponsorer lige nu.";
+    }
+    if (adminSponsorsList) adminSponsorsList.innerHTML = "";
+  }
+}
+
+function renderAdminSponsors() {
+  if (!adminSponsorsList) return;
+  const total = sponsors.length;
+  if (countSponsors) countSponsors.textContent = String(total);
+  if (sponsorsSummaryStats) {
+    sponsorsSummaryStats.textContent =
+      total === 0
+        ? "Ingen sponsorer i databasen endnu"
+        : `${total} ${total === 1 ? "aktiv sponsor" : "aktive sponsorer"}`;
+  }
+  if (seedSponsorsBox) seedSponsorsBox.hidden = total > 0;
+
+  if (total === 0) {
+    adminSponsorsList.innerHTML = "";
+    return;
+  }
+
+  adminSponsorsList.innerHTML = sponsors
+    .map((item) => {
+      const imgUrl = safeImageUrl(item.image);
+      const thumb = imgUrl
+        ? `<img src="${escapeHtml(imgUrl)}" alt="" class="admin-row-thumb" />`
+        : `<div class="admin-row-thumb admin-row-thumb-empty">Intet billede</div>`;
+      const metaParts = [item.phone, item.website].filter(Boolean).map(escapeHtml).join(" · ");
+
+      return `
+        <article class="admin-row-card" data-sponsor-id="${escapeHtml(item.id)}">
+          ${thumb}
+          <div class="admin-row-body">
+            <h3>${escapeHtml(item.name)}</h3>
+            ${item.tagline ? `<p class="admin-row-sub">${escapeHtml(item.tagline)}</p>` : ""}
+            ${metaParts ? `<p class="admin-row-meta">${metaParts}</p>` : ""}
+
+            <div class="admin-row-controls">
+              <span></span>
+              <div class="admin-row-btns">
+                <button class="btn-link" type="button" data-edit-sponsor="${escapeHtml(item.id)}">
+                  Redigér
+                </button>
+                <button class="btn-link admin-btn-danger" type="button" data-delete-sponsor="${escapeHtml(item.id)}">
+                  Slet
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+if (adminSponsorsList) {
+  adminSponsorsList.addEventListener("click", async (e) => {
+    const editBtn = e.target.closest("[data-edit-sponsor]");
+    if (editBtn) {
+      const item = sponsors.find((s) => s.id === editBtn.dataset.editSponsor);
+      if (!item) return;
+      sponsorIdInput.value = item.id;
+      sponsorNameInput.value = item.name || "";
+      sponsorTaglineInput.value = item.tagline || "";
+      sponsorDescriptionInput.value = item.description || "";
+      sponsorPhoneInput.value = item.phone || "";
+      sponsorWebsiteInput.value = item.website || "";
+      if (sponsorImageFile) sponsorImageFile.value = "";
+      updateSponsorPreview(item.image || "");
+      sponsorFormTitle.textContent = `Redigér: ${item.name}`;
+      sponsorSubmitBtn.textContent = "Gem ændringer";
+      sponsorCancelEditBtn.hidden = false;
+      sponsorForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    const deleteBtn = e.target.closest("[data-delete-sponsor]");
+    if (deleteBtn) {
+      const id = deleteBtn.dataset.deleteSponsor;
+      const item = sponsors.find((s) => s.id === id);
+      if (!item) return;
+      if (!window.confirm(`Er du sikker på, at du vil slette sponsoren "${item.name}"?`)) {
+        return;
+      }
+
+      deleteBtn.disabled = true;
+      try {
+        await deleteDoc(doc(db, "sponsors", id));
+        if (sponsorIdInput.value === id) resetSponsorForm();
+        await loadSponsors();
+        showNotice(`"${item.name}" blev slettet.`);
+      } catch (err) {
+        console.error(err);
+        showNotice(translateFirestoreError(err), "error");
+      } finally {
+        deleteBtn.disabled = false;
+      }
+    }
+  });
+}
+
+if (sponsorForm) {
+  sponsorForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (sponsorUploading) {
+      showNotice("Vent et øjeblik, billedet uploader stadig...", "error");
+      return;
+    }
+
+    const name = sponsorNameInput.value.trim();
+    if (!name) {
+      showNotice("Indtast venligst navnet på sponsoren.", "error");
+      sponsorNameInput.focus();
+      return;
+    }
+
+    const rawWebsite = sponsorWebsiteInput.value.trim();
+    const website = rawWebsite ? safeWebsiteUrl(normalizeSponsorWebsite(rawWebsite)) : "";
+    if (rawWebsite && !website) {
+      showNotice("Indtast en gyldig hjemmeside-adresse (fx https://eksempel.dk).", "error");
+      sponsorWebsiteInput.focus();
+      return;
+    }
+
+    const payload = {
+      name,
+      tagline: sponsorTaglineInput.value.trim(),
+      description: sponsorDescriptionInput.value.trim(),
+      image: safeImageUrl(sponsorImageUrl.value),
+      phone: sponsorPhoneInput.value.trim(),
+      website,
+      updatedAt: serverTimestamp()
+    };
+
+    const existingId = sponsorIdInput.value;
+    sponsorSubmitBtn.disabled = true;
+    sponsorSubmitBtn.textContent = "Gemmer...";
+
+    try {
+      if (existingId) {
+        await updateDoc(doc(db, "sponsors", existingId), payload);
+        showNotice(`"${name}" blev opdateret.`);
+      } else {
+        await addDoc(collection(db, "sponsors"), {
+          ...payload,
+          createdAt: serverTimestamp()
+        });
+        showNotice(`"${name}" blev tilføjet som sponsor.`);
+      }
+      resetSponsorForm();
+      await loadSponsors();
+    } catch (err) {
+      console.error(err);
+      showNotice(translateFirestoreError(err), "error");
+    } finally {
+      sponsorSubmitBtn.disabled = false;
+      sponsorSubmitBtn.textContent = sponsorIdInput.value ? "Gem ændringer" : "Gem sponsor";
+    }
+  });
+}
+
+if (seedSponsorsBtn) {
+  seedSponsorsBtn.addEventListener("click", async () => {
+    seedSponsorsBtn.disabled = true;
+    seedSponsorsBtn.textContent = "Indlæser...";
+    try {
+      for (const item of SEED_SPONSORS) {
+        await addDoc(collection(db, "sponsors"), {
+          ...item,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+      }
+      await loadSponsors();
+      showNotice("Din Hjemmeslagter ALAND blev indlæst som sponsor.");
+    } catch (err) {
+      console.error(err);
+      showNotice(translateFirestoreError(err), "error");
+    } finally {
+      seedSponsorsBtn.disabled = false;
+      seedSponsorsBtn.textContent = "Indlæs Aland som sponsor";
     }
   });
 }

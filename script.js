@@ -12,15 +12,20 @@ import {
   escapeHtml,
   safeImageUrl,
   safePedigreeUrl,
+  safeWebsiteUrl,
+  safeTelHref,
   formatDanishDate,
   parseEventDateParts
 } from "./firebase-config.js";
+
+import { SEED_SPONSORS } from "./seed-data.js";
 
 const SALE_COUNT_STORAGE_KEY = "dg_sale_count";
 let animals = [];
 let news = [];
 let events = [];
 let showResults = [];
+let sponsors = [];
 let currentAnimalFilter = "alle";
 let currentShowYear = null;
 let revealObserver = null;
@@ -783,6 +788,108 @@ async function fetchShowResults() {
   renderShowResults(currentShowYear);
 }
 
+// ---------- Render: Samarbejdspartnere & sponsorer ----------
+const homeSponsorsSection = document.getElementById("homeSponsorsSection");
+const homeSponsorsGrid = document.getElementById("homeSponsorsGrid");
+const pageSponsorsSection = document.getElementById("sponsorer");
+const pageSponsorsList = document.getElementById("sponsorsList");
+
+function createSponsorCardHtml(sponsor, isSpotlight = false) {
+  const name = escapeHtml(sponsor.name || "");
+  const tagline = escapeHtml(sponsor.tagline || "");
+  const desc = escapeHtml(sponsor.description || "");
+  const imgUrl = safeImageUrl(sponsor.image);
+  const phoneText = escapeHtml(sponsor.phone || "");
+  const telHref = safeTelHref(sponsor.phone);
+  const websiteUrl = safeWebsiteUrl(sponsor.website);
+
+  const mediaHtml = imgUrl
+    ? `<div class="sponsor-media-frame">
+         <img src="${escapeHtml(imgUrl)}" alt="${name}" loading="lazy" decoding="async" />
+       </div>`
+    : `<div class="sponsor-media-frame">
+         <div class="sponsor-media-placeholder">${name}</div>
+       </div>`;
+
+  const actionParts = [];
+  if (telHref && phoneText) {
+    actionParts.push(
+      `<a href="${escapeHtml(telHref)}" class="btn btn-outline btn-sm">Ring ${phoneText}</a>`
+    );
+  }
+  if (websiteUrl) {
+    actionParts.push(
+      `<a href="${escapeHtml(websiteUrl)}" class="btn-link" target="_blank" rel="noopener noreferrer">
+         Besøg hjemmeside <span class="btn-arrow" aria-hidden="true">&#8599;</span>
+       </a>`
+    );
+  }
+
+  return `
+    <article class="${isSpotlight ? "sponsor-spotlight" : "sponsor-card"}">
+      ${mediaHtml}
+      <div class="sponsor-body">
+        <span class="sponsor-tag">Sponsor</span>
+        <h3>${name}</h3>
+        ${tagline ? `<p class="sponsor-tagline">${tagline}</p>` : ""}
+        ${desc ? `<p class="sponsor-desc">${desc}</p>` : ""}
+        ${actionParts.length ? `<div class="sponsor-actions">${actionParts.join("")}</div>` : ""}
+      </div>
+    </article>
+  `;
+}
+
+function renderSponsorsTarget(sectionEl, containerEl) {
+  if (!sectionEl || !containerEl) return;
+
+  if (!sponsors.length) {
+    sectionEl.hidden = true;
+    containerEl.innerHTML = "";
+    return;
+  }
+
+  sectionEl.hidden = false;
+
+  if (sponsors.length === 1) {
+    containerEl.className = "";
+    containerEl.innerHTML = createSponsorCardHtml(sponsors[0], true);
+  } else {
+    containerEl.className = `sponsor-grid${sponsors.length >= 3 ? " is-three-col" : ""}`;
+    containerEl.innerHTML = sponsors.map((item) => createSponsorCardHtml(item, false)).join("");
+  }
+
+  initScrollReveal(containerEl);
+}
+
+function renderSponsors() {
+  renderSponsorsTarget(homeSponsorsSection, homeSponsorsGrid);
+  renderSponsorsTarget(pageSponsorsSection, pageSponsorsList);
+}
+
+async function fetchSponsors() {
+  try {
+    const snap = await getDocs(collection(db, "sponsors"));
+    const list = snap.docs.map((docSnap) => ({
+      id: docSnap.id,
+      ...docSnap.data()
+    }));
+
+    list.sort((a, b) => {
+      const timeDiff = getTimestampMillis(a.createdAt) - getTimestampMillis(b.createdAt);
+      if (timeDiff !== 0) return timeDiff;
+      return String(a.name || "").localeCompare(String(b.name || ""), "da");
+    });
+
+    sponsors = list.length > 0 ? list : SEED_SPONSORS;
+  } catch (err) {
+    // Fallback til standard-sponsor hvis Firestore-reglerne for sponsors ikke er offentliggjort endnu
+    console.warn("Henter fallback-sponsorer:", err?.code || err?.message || err);
+    sponsors = SEED_SPONSORS;
+  }
+
+  renderSponsors();
+}
+
 function showLoadError(container, label) {
   if (!container) return;
   container.classList.remove("animal-grid", "news-grid-home");
@@ -871,6 +978,10 @@ async function loadDynamicContent() {
         showLoadError(showResultsList, "dyrskueresultater");
       })
     );
+  }
+
+  if (homeSponsorsGrid || pageSponsorsList) {
+    tasks.push(fetchSponsors());
   }
 
   await Promise.all(tasks);

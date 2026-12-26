@@ -6,7 +6,7 @@ rules_version = '2';
 //
 // Authentication / Authority Model:
 // - Public visitors (unauthenticated) may read public farm content
-//   (`animals`, `news`, `events`, `showResults`), which contains no PII.
+//   (`animals`, `news`, `events`, `showResults`, `sponsors`), which contains no PII.
 // - Firebase Authentication uses Email/Password ONLY with manually
 //   created farm administrator accounts in Firebase Console (no public
 //   registration / sign-up UI exists). Any authenticated user
@@ -63,6 +63,18 @@ rules_version = '2';
 //   - title: string (required, 1..180 chars) - Award / placement title
 //   - animalName: string (required, 0..180 chars) - Animal or group name
 //   - note: string (required, 0..240 chars) - Short note (may be empty)
+//   - createdAt: timestamp (required, serverTimestamp on create, immutable on update)
+//   - updatedAt: timestamp (required, serverTimestamp on create & update)
+//
+// Collection: sponsors
+// Document ID: auto-generated or slug
+// Fields (all required; exact allowed keys):
+//   - name: string (required, 1..120 chars) - Sponsor / partner display name
+//   - tagline: string (required, 0..140 chars) - Optional short subtitle / area (may be empty)
+//   - description: string (required, 0..800 chars) - Optional short description (may be empty)
+//   - image: string (required, 0..1000 chars; empty, `images/...`, or `https://...`)
+//   - phone: string (required, 0..40 chars) - Optional public business phone number (may be empty)
+//   - website: string (required, 0..1000 chars; empty or `https://...`)
 //   - createdAt: timestamp (required, serverTimestamp on create, immutable on update)
 //   - updatedAt: timestamp (required, serverTimestamp on create & update)
 //
@@ -129,6 +141,16 @@ service cloud.firestore {
           pedigree == "" ||
           pedigree.matches("^https://.+") ||
           (pedigree.matches("^documents/stamtavler/[a-zA-Z0-9._-]+$") && !pedigree.matches(".*\\.\\..*"))
+        );
+    }
+
+    // Validate website URL: empty string or `https://...` URL (rejects http:, javascript:, data:, etc.)
+    function isValidWebsiteUrl(url) {
+      return url is string &&
+        url.size() <= 1000 &&
+        (
+          url == "" ||
+          url.matches("^https://.+")
         );
     }
 
@@ -238,6 +260,23 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidSponsor(data) {
+      let allowedFields = [
+        'name', 'tagline', 'description', 'image', 'phone',
+        'website', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.tagline, 0, 140) &&
+        isValidString(data.description, 0, 800) &&
+        isValidImagePath(data.image) &&
+        isValidString(data.phone, 0, 40) &&
+        isValidWebsiteUrl(data.website) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -286,6 +325,18 @@ service cloud.firestore {
         hasValidCreateTimestamps();
       allow update: if isAdmin() &&
         isValidShowResult(request.resource.data) &&
+        hasValidUpdateTimestamps();
+      allow delete: if isAdmin();
+    }
+
+    // Public farm partners & sponsors showcase (no PII — public business info only)
+    match /sponsors/{sponsorId} {
+      allow read: if true;
+      allow create: if isAdmin() &&
+        isValidSponsor(request.resource.data) &&
+        hasValidCreateTimestamps();
+      allow update: if isAdmin() &&
+        isValidSponsor(request.resource.data) &&
         hasValidUpdateTimestamps();
       allow delete: if isAdmin();
     }
