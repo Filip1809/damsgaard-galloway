@@ -1,8 +1,8 @@
 # PROJECT_HANDOFF: Damsgaard Galloway
 
-> **Status lige nu:** Klargøring til aflevering og lancering for gårdens ejer (Mirjam / familien) på branchen `polish/pre-launch`. Grundsiden, det fulde admin-panel (4 faner), stamtavler, dyrskueresultater, Firestore-sikkerhedsregler og startbilleder er på plads. Vi er i gang med den afsluttende præ-lanceringspolering (subside-konsistens, mor-venligt admin-panel og live browser-gennemgang), inden domænet købes på Simply.com og kobles på Cloudflare.
+> **Status lige nu:** **Fase 5 (præ-lanceringspolering) er afsluttet og merget til `main`.** Grundsiden, det mor-venlige admin-panel (4 faner, "Glemt adgangskode?", skjulte seed-bannere ved data og indbygget "Hjælp til opdatering"), stamtavler, dyrskueresultater, non-blocking fonts på alle sider, stabilt `Til salg`-badge og bløde overgange/FAQ-harmonika er på plads og verificeret med 0 konsolfejl på desktop og mobil.
 >
-> **Næste fase:** Gennemføre subside- og tekstkonsistens, opgradere `admin.html`/`admin.js` til hverdagsbrug på mobil, inspicere live i browseren (1440px + 390px) og derefter koble eget `.dk`-domæne (Simply.com → Cloudflare + Firebase Authorized domains).
+> **Næste fase:** Hurtigt motorrumstjek sammen med mor (Web3Forms + Firebase-login) og derefter kobling af eget `.dk`-domæne (Simply.com → Cloudflare + opdatering af SEO-URL'er + Firebase Authorized domains).
 
 ---
 
@@ -14,12 +14,12 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
 - `[x] Fase 2: Firestore, admin-panel & Cloudinary` (`admin.html`, `admin.js`, `firebase-config.js`, `firestore.rules` med streng skema- og typevalidering).
 - `[x] Fase 3: Stamtavler, besætningsfotos & dyrskueresultater` (24 lokale stamtavler, 23 komplette stambogsdyr, 44 seeded dyrskueresultater med dynamiske årsfiltre + samlet PDF).
 - `[x] Fase 4: Første performance- & delingspass` (optimerede billeder, `1200×630` OG-banner `images/og-preview.jpg?v=2`, non-blocking fonts og LCP-preload på `index.html`, dansk `README.md`).
-- `[>] Fase 5: Præ-lanceringspolering (`polish/pre-launch`)`:
+- `[x] Fase 5: Præ-lanceringspolering (merget til main)`:
   - `[x]` Oprettet `RULES.md`, `ARCHITECTURE.md` og `PROJECT_HANDOFF.md`.
   - `[x]` Ensrettet alle 7 undersider + `404.html` + `admin.html` med `index.html` (non-blocking Google Fonts, eksplicitte logo-dimensioner, ren brødtekst uden em-dashes).
   - `[x]` Mor-venlig finpudsning af `admin.html` / `admin.js`: "Glemt adgangskode?" (dansk e-mail via Firebase Auth), skjulte seed-import-bannere når databasen allerede har data, opdateret login-tekst med *dyrskuer*, og indbygget fold-ud "Hjælp til opdatering".
   - `[x]` Live visuel og funktionel gennemgang i browseren på desktop (1440px) og mobil (390px) + smoothness-pass (bløde sideskift med fast header på tværs af browsere, `sessionStorage`-stabilt `Til salg`-badge, bløde modaler/filtre og glidende enkelt-åben FAQ-harmonika på `til-salg.html`, portrætbeskæring på `nyheder.html`, kompakt mobil `↑`-knap og kortere `Emne`-placeholder).
-- `[ ] Fase 6: Motorrumstjek & aflevering til mor`:
+- `[>] Fase 6: Motorrumstjek & aflevering til mor`:
   - `[ ]` Bekræfte/oprette din mors egen admin-konto i Firebase Authentication og teste både login og "Glemt adgangskode?".
   - `[ ]` Verificere at live Firestore-data (`animals`, `news`, `events`, `showResults`) matcher gårdens aktuelle besætning og salgsdyr.
   - `[ ]` Bekræfte at Web3Forms-nøglen i `kontakt.html` sender henvendelser til `damsgaard-galloway@outlook.dk` (test-afsendelse).
