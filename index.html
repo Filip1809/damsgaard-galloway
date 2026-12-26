@@ -205,7 +205,7 @@
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
               <path d="m9 12 2 2 4-4" />
             </svg>
-            Aktiv avlsbesætning · CHR 77890
+            Aktiv avlsbesætning · BES 907089
           </span>
           <span class="hero-meta-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -232,8 +232,7 @@
           <p class="eyebrow">Om gården</p>
           <h2>En familiegård bygget på ro, respekt og stærke blodlinjer</h2>
           <p class="lead">
-            Bag Damsgaard Galloway står <strong>Frank Lægsgaard Olesen</strong>,
-            <strong>Mirjam Bertelsen</strong> og <strong>Hannah</strong>. Hverdagen kredser om
+            Bag Damsgaard Galloway står <strong>Mirjam og Hannah Damsgaard</strong>. Hverdagen kredser om
             målrettet avl med stamtavle, skånsom afgræsning af §3-beskyttet natur og tæt
             kontakt til hvert eneste dyr.
           </p>
@@ -403,6 +402,25 @@
         </div>
       </div>
     </section>
+
+    <!-- Samarbejdspartnere & sponsorer (dynamisk fra Firestore) -->
+    <section class="section section-tinted section-sponsors" id="homeSponsorsSection" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Samarbejdspartnere &amp; sponsorer</p>
+            <h2>Støttet af lokale fagfolk</h2>
+          </div>
+          <a href="om-os.html#sponsorer" class="btn-link">
+            Læs mere om vores sponsorer <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div id="homeSponsorsGrid">
+          <!-- Udfyldes dynamisk fra script.js -->
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Dyb grøn footer -->
@@ -416,9 +434,9 @@
           <a href="index.html" class="brand-name footer-logo">Damsgaard Galloway</a>
         </div>
         <p>
-          Familieejet Galloway-avlsgård i Ørnhøj. Frank Lægsgaard Olesen, Mirjam Bertelsen &amp; Hannah.
+          Familieejet Galloway-avlsgård i Ørnhøj. Mirjam og Hannah Damsgaard.
         </p>
-        <p class="footer-reg">CHR 77890 · BES 907089</p>
+        <p class="footer-reg">CHR 77890 · BES 907089 · CVR 28593477</p>
       </div>
 
       <div>
@@ -432,6 +450,7 @@
           <li><a href="raadgivning.html">Rådgivning</a></li>
           <li><a href="nyheder.html">Nyheder</a></li>
           <li><a href="kontakt.html">Kontakt</a></li>
+          <li><a href="om-os.html#sponsorer">Sponsorer</a></li>
         </ul>
       </div>
 
@@ -440,7 +459,7 @@
         <ul class="footer-links">
           <li>Spåbækvej 1, 6973 Ørnhøj</li>
           <li><a href="tel:+4552941405">+45 52 94 14 05</a></li>
-          <li><a href="tel:+4540215622">+45 40 21 56 22</a></li>
+          <li><a href="tel:+4550671702">+45 50 67 17 02</a></li>
           <li><a href="mailto:damsgaard-galloway@outlook.dk">damsgaard-galloway@outlook.dk</a></li>
         </ul>
       </div>
@@ -457,7 +476,11 @@
 
     <div class="container footer-bottom">
       <span>&copy; 2026 Damsgaard Galloway</span>
-      <a class="footer-admin-link" href="admin.html">Admin</a>
+      <div class="footer-bottom-meta">
+        <span class="footer-credit">Hjemmeside af <a href="https://filipdamsgaard.dk" target="_blank" rel="noopener noreferrer">Filip Damsgaard</a></span>
+        <span aria-hidden="true">·</span>
+        <a class="footer-admin-link" href="admin.html">Admin</a>
+      </div>
     </div>
   </footer>
 

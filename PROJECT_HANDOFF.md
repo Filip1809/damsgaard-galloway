@@ -19,11 +19,12 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
   - `[x]` Ensrettet alle 7 undersider + `404.html` + `admin.html` med `index.html` (non-blocking Google Fonts, eksplicitte logo-dimensioner, ren brødtekst uden em-dashes).
   - `[x]` Mor-venlig finpudsning af `admin.html` / `admin.js`: "Glemt adgangskode?" (dansk e-mail via Firebase Auth), skjulte seed-import-bannere når databasen allerede har data, opdateret login-tekst med *dyrskuer*, og indbygget fold-ud "Hjælp til opdatering".
   - `[x]` Live visuel og funktionel gennemgang i browseren på desktop (1440px) og mobil (390px) + smoothness-pass (bløde sideskift med fast header på tværs af browsere, `sessionStorage`-stabilt `Til salg`-badge, bløde modaler/filtre og glidende enkelt-åben FAQ-harmonika på `til-salg.html`, portrætbeskæring på `nyheder.html`, kompakt mobil `↑`-knap og kortere `Emne`-placeholder).
+  - `[x]` Indholdsopdateringer & sponsor-system: Nyt foto på `om-os.html` (`images/mirjam-trailer.webp`), rettet forside-besætningstal til `BES 907089`, opdateret ejertekst til *Mirjam og Hannah Damsgaard*, tilføjet `CVR 28593477`, skiftet mobil til `+45 50 67 17 02`, indlagt redaktionelt kreditlink til `filipdamsgaard.dk` i footeren, og bygget adaptiv sponsorsektion på forside + `om-os.html#sponsorer` med 5. fane ("Sponsorer") i `admin.html` / `admin.js` og udvidede regler i `firestore.rules`.
 - `[>] Fase 6: Motorrumstjek & aflevering til mor`:
   - `[ ]` Bekræfte/oprette din mors egen admin-konto i Firebase Authentication og teste både login og "Glemt adgangskode?".
-  - `[ ]` Verificere at live Firestore-data (`animals`, `news`, `events`, `showResults`) matcher gårdens aktuelle besætning og salgsdyr.
+  - `[ ]` Verificere at live Firestore-data (`animals`, `news`, `events`, `showResults`, `sponsors`) matcher gårdens aktuelle besætning, salgsdyr og sponsorer.
   - `[ ]` Bekræfte at Web3Forms-nøglen i `kontakt.html` sender henvendelser til `damsgaard-galloway@outlook.dk` (test-afsendelse).
-  - `[ ]` Kontrollere at `firestore.rules` er offentliggjort i Firebase Console.
+  - `[ ]` Offentliggøre den opdaterede `firestore.rules` (inkl. `sponsors`) i Firebase Console og klikke *Indlæs Aland som sponsor* under fanen **Sponsorer** i `admin.html`.
 - `[ ] Fase 7: Eget domæne & lancering (Simply.com → Cloudflare)`:
   - `[ ]` Købe det valgte `.dk`-domæne på Simply.com og pege navneservere over til Cloudflare (samme opsætning som `filipdamsgaard.dk`).
   - `[ ]` Oprette Cloudflare Workers/Pages-deploy koblet til `main`-branchen og sætte `www`-redirect op.
