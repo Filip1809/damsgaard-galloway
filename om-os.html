@@ -39,9 +39,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  />
+  <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -53,7 +66,7 @@
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="Damsgaard Galloway forside">
         <span class="brand-logo-wrap">
-          <img class="brand-logo" src="images/logo.png" alt="Damsgaard Galloway logo" />
+          <img class="brand-logo" src="images/logo.png" alt="" width="44" height="44" decoding="async" />
         </span>
         <span class="brand-text">
           <span class="brand-name">Damsgaard</span>
@@ -157,7 +170,7 @@
               &ldquo;Når man giver sig tid til at gå roligt blandt dyrene hver eneste dag, får man
               en besætning, der møder både os og nye ejere med nysgerrighed og tillid.&rdquo;
             </blockquote>
-            <figcaption>— Mirjam, Frank &amp; Hannah · Damsgaard Galloway</figcaption>
+            <figcaption>Mirjam, Frank &amp; Hannah · Damsgaard Galloway</figcaption>
           </figure>
 
           <p class="muted">
@@ -273,7 +286,7 @@
         <figure class="editorial-frame book-frame">
           <img
             src="images/farm-books.jpg"
-            alt="Den lille kalv fra Damsgaard Galloway — en sød og lærerig pixibog om Galloway til 10 kr."
+            alt="Den lille kalv fra Damsgaard Galloway, en sød og lærerig pixibog om Galloway til 10 kr."
           />
           <figcaption>Pixibogen &ldquo;Den lille kalv fra Damsgaard Galloway&rdquo;.</figcaption>
         </figure>

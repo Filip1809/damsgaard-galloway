@@ -1088,7 +1088,7 @@ if (contactForm) {
     } catch (err) {
       console.error("Fejl ved afsendelse via Web3Forms:", err);
       showFormFeedback(
-        "Beklager — beskeden kunne ikke sendes lige nu. Prøv igen om et øjeblik, eller skriv direkte til damsgaard-galloway@outlook.dk.",
+        "Beklager, beskeden kunne ikke sendes lige nu. Prøv igen om et øjeblik, eller skriv direkte til damsgaard-galloway@outlook.dk.",
         true
       );
     } finally {

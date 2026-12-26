@@ -39,9 +39,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+  />
+  <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
   />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -53,7 +66,7 @@
     <div class="container header-inner">
       <a class="brand" href="index.html" aria-label="Damsgaard Galloway forside">
         <span class="brand-logo-wrap">
-          <img class="brand-logo" src="images/logo.png" alt="Damsgaard Galloway logo" />
+          <img class="brand-logo" src="images/logo.png" alt="" width="44" height="44" decoding="async" />
         </span>
         <span class="brand-text">
           <span class="brand-name">Damsgaard</span>
@@ -293,7 +306,7 @@
             <p class="eyebrow">Præmier &amp; kåringer</p>
             <h2>Dyrskueresultater</h2>
             <p class="muted section-intro">
-              Et udvalg af vores præmier og bedømmelser på dyrskuer gennem årene — sorteret efter år.
+              Et udvalg af vores præmier og bedømmelser på dyrskuer gennem årene, sorteret efter år.
             </p>
           </div>
           <div class="show-results-head-actions">

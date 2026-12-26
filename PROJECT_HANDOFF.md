@@ -16,7 +16,7 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
 - `[x] Fase 4: Første performance- & delingspass` (optimerede billeder, `1200×630` OG-banner `images/og-preview.jpg?v=2`, non-blocking fonts og LCP-preload på `index.html`, dansk `README.md`).
 - `[>] Fase 5: Præ-lanceringspolering (`polish/pre-launch`)`:
   - `[x]` Oprettet `RULES.md`, `ARCHITECTURE.md` og `PROJECT_HANDOFF.md`.
-  - `[ ]` Ensrette alle 7 undersider + `404.html` + `admin.html` med `index.html` (non-blocking Google Fonts, eksplicitte logo-dimensioner, ren brødtekst uden em-dashes).
+  - `[x]` Ensrettet alle 7 undersider + `404.html` + `admin.html` med `index.html` (non-blocking Google Fonts, eksplicitte logo-dimensioner, ren brødtekst uden em-dashes).
   - `[ ]` Mor-venlig finpudsning af `admin.html` / `admin.js`: "Glemt adgangskode?", skjul seed-import-bannere når databasen allerede har data, opdatér login-tekst med *dyrskuer*, og tilføj indbygget fold-ud "Hjælp til opdatering".
   - `[ ]` Live visuel og funktionel gennemgang i browseren på desktop (1440px) og mobil (390px) + eventuelle visuelle finjusteringer.
 - `[ ] Fase 6: Motorrumstjek & aflevering til mor`:
