@@ -21,12 +21,12 @@ En hurtig, varm og mobilvenlig dansk hjemmeside med eget redigeringspanel for de
 - **Database & login:** Firebase Firestore + Firebase Authentication (v11.10.0 Web SDK via `gstatic.com` CDN, projekt `damsgaard-galloway-874c3`).
 - **Billeder & stamtavler:** Cloudinary (`cloudName: "kextcczj"`, unsigned preset `"damsgaard_admin"`) med automatisk `f_auto,q_auto` billedoptimering, suppleret af lokale startbilleder i `images/` og stamtavler i `documents/stamtavler/`.
 - **Kontaktformular:** Web3Forms API i `kontakt.html` med klientvalidering, spam-honeypot og forudfyldte emner via URL-parametre (`?emne=...&besked=...`).
-- **Hosting & deploy:** Git + GitHub (`Filip1809/damsgaard-galloway`). Under opbygning forhåndsvist på GitHub Pages, og klar til produktion på eget `.dk`-domæne via Simply.com (DNS) + Cloudflare Workers/Pages (auto-deploy fra `main`).
+- **Hosting & deploy:** Git + GitHub (`Filip1809/damsgaard-galloway`). Live på `https://damsgaard-galloway.dk` via **Cloudflare Workers** (statiske assets konfigureret i `wrangler.jsonc`, Custom Domains på `damsgaard-galloway.dk` og `www.damsgaard-galloway.dk`, auto-deploy fra `main`). DNS og SSL håndteres hos Cloudflare; `.dk`-domænet administreres via one.com / Punktum dk.
 
 ## Side- og filstruktur
 ### Offentlige sider (8 sider + fejlside)
-- `index.html` - Forside med hero, introduktion, udvalgte dyr/salgsdyr, naturpleje, nyheder og kontakt-CTA
-- `om-os.html` - Familien bag gården, avl med stamtavle og børnebøger fra gården
+- `index.html` - Forside med hero, introduktion, udvalgte dyr/salgsdyr, naturpleje, nyheder, adaptiv sponsorsektion og kontakt-CTA
+- `om-os.html` - Familien bag gården, avl med stamtavle, børnebøger og sponsorer (`#sponsorer`)
 - `dyr.html` - Hele besætningen hentet fra Firestore med kategorifiltre (`Alle`, `Kvier & køer`, `Tyre`) og detalje-/stamtavle-modal
 - `til-salg.html` - Aktuelle salgsdyr (`forSale == true`), live-tæller, venteliste-CTA og FAQ
 - `naturpleje.html` - §3-afgræsning, NaturTjek og samarbejde om naturpleje
@@ -36,30 +36,33 @@ En hurtig, varm og mobilvenlig dansk hjemmeside med eget redigeringspanel for de
 - `404.html` - Brugerdefineret fejlside i Warm Nordic-design
 
 ### Admin-panel og applikationslogik
-- `admin.html` - Beskyttet redigeringspanel (`noindex, nofollow`) med login-skærm, nulstilling af adgangskode, indbygget hjælpeguide og 4 faner (*Vores dyr / Til salg*, *Nyheder*, *Kalender*, *Dyrskuer*)
-- `admin.js` - Firebase Auth (login, log ud, nulstil adgangskode), CRUD mod de 4 Firestore-collections, Cloudinary-upload af billeder/stamtavler og import af startdata ved tom database
-- `script.js` - Offentlig frontend-logik: menu, mobil-drawer, scroll-reveals, Firestore-læsning, filtre, dyre-/stamtavle-modal, nyhedsmodal, årsfiltre for dyrskuer og kontaktformular-håndtering
+- `admin.html` - Beskyttet redigeringspanel (`noindex, nofollow`) med login-skærm, nulstilling af adgangskode, indbygget hjælpeguide og 5 faner (*Vores dyr / Til salg*, *Nyheder*, *Kalender*, *Dyrskuer*, *Sponsorer*)
+- `admin.js` - Firebase Auth (login, log ud, nulstil adgangskode), CRUD mod de 5 Firestore-collections, Cloudinary-upload af billeder/stamtavler og import af startdata ved tom database
+- `script.js` - Offentlig frontend-logik: menu, mobil-drawer, scroll-reveals, Firestore-læsning, filtre, dyre-/stamtavle-modal, nyhedsmodal, årsfiltre for dyrskuer, adaptiv sponsorsektion og kontaktformular-håndtering
 - `firebase-config.js` - Fælles Firebase/Cloudinary-opsætning samt sikkerhedshjælpere (`escapeHtml`, `optimizeCloudinaryUrl`, `safeImageUrl`, `safePedigreeUrl`, `formatDanishDate`, `parseEventDateParts`, `uploadToCloudinary`, `uploadPedigreeToCloudinary`)
-- `seed-data.js` - Klargjorte startdata (`LOCAL_PEDIGREES` 24 filer, `SEED_ANIMALS` 23 dyr, `SEED_NEWS`, `SEED_EVENTS`, `SEED_SHOW_RESULTS` 44 priser)
+- `seed-data.js` - Klargjorte startdata (`LOCAL_PEDIGREES` 24 filer, `SEED_ANIMALS` 23 dyr, `SEED_NEWS`, `SEED_EVENTS`, `SEED_SHOW_RESULTS` 44 priser, `SEED_SPONSORS`)
 - `firestore.rules` - Skema- og typevaliderede sikkerhedsregler for Firestore
 - `styles.css` - Samlet designsystem til både den offentlige side og admin-panelet
+- `wrangler.jsonc` & `.assetsignore` - Cloudflare Workers-konfiguration for statiske assets samt udeladelse af bl.a. `*.md` og `firestore.rules` fra deploy
+- `_headers` & `_redirects` - HTTP-sikkerheds-/cache-headers og 301-redirects for gamle one.com-URL'er
 - `robots.txt` & `sitemap.xml` - Søgemaskinekonfiguration
 
 ### Statiske ressourcer
-- `images/` - Gårdens fotos, logo, OG-forhåndsvisning (`og-preview.jpg`, `1200×630`) og `images/dyr/` (besætningsfotos)
+- `images/` - Gårdens WebP-optimerede fotos, logo, OG-forhåndsvisning (`og-preview.jpg`, `1200×630`) og `images/dyr/` (besætningsfotos)
 - `documents/` - `dyrskue-resultater.pdf` samt `documents/stamtavler/` (24 lokale PDF/PNG/JPEG-stamtavler)
 
 ## Datamodel og sikkerhed (`firestore.rules`)
-- **Adgangsmodel:** Offentlig læsning (`allow read: if true`) på de 4 offentlige collections uden personfølsomme data. Skrivning (`create`, `update`, `delete`) kræver indlogget administrator (`request.auth != null`) med e-mail/adgangskode oprettet manuelt i Firebase Console. Alle øvrige stier afvises (`allow read, write: if false`).
+- **Adgangsmodel:** Offentlig læsning (`allow read: if true`) på de 5 offentlige collections uden personfølsomme data. Skrivning (`create`, `update`, `delete`) kræver indlogget administrator (`request.auth != null`) med e-mail/adgangskode oprettet manuelt i Firebase Console. Alle øvrige stier afvises (`allow read, write: if false`).
 - **Collections:**
   1. `animals`: `name`, `type`, `category` (`kvie-ko` | `tyr`), `color`, `born`, `status`, `forSale` (bool), `price`, `image`, `pedigree` (valgfri), `summary`, `details`, `createdAt`, `updatedAt`
   2. `news`: `date` (`YYYY-MM-DD`), `category`, `title`, `excerpt`, `content`, `image` (valgfri), `createdAt`, `updatedAt`
   3. `events`: `date` (`YYYY-MM-DD`), `title`, `description`, `createdAt`, `updatedAt`
   4. `showResults`: `year` (int `2000..2100`), `showName`, `category` (`group` | `individual`), `title`, `animalName`, `note`, `createdAt`, `updatedAt`
+  5. `sponsors`: `name`, `tagline`, `description`, `image`, `phone`, `website`, `createdAt`, `updatedAt`
 - **Tidsstempler:** `createdAt` og `updatedAt` håndhæves som `serverTimestamp()` (`request.time`), og `createdAt` er uforanderligt ved opdatering.
 
-## Eksterne afhængigheder ved domæneskift
-Når siden skifter fra GitHub Pages til eget `.dk`-domæne via Cloudflare:
-1. Alle absolutte SEO-URL'er i de 8 offentlige HTML-sider (`canonical`, `og:url`, `og:image`, `twitter:image`, JSON-LD), `robots.txt`, `sitemap.xml` og `README.md` opdateres til det nye domæne.
-2. Det nye domæne (både apex og evt. `www`) skal tilføjes i **Firebase Console → Authentication → Settings → Authorized domains**, så login og "Glemt adgangskode?" virker uden blokering.
-3. Cloudflare sættes op til automatisk redirect fra `www` til apex-domænet (eller omvendt), så der kun findes én kanonisk URL.
+## Domæne og eksterne afhængigheder (reference)
+Skiftet fra GitHub Pages til `https://damsgaard-galloway.dk` via Cloudflare Workers er gennemført. Ved et eventuelt fremtidigt domæneskift skal disse tre ting opdateres:
+1. Alle absolutte SEO-URL'er i de 8 offentlige HTML-sider (`canonical`, `og:url`, `og:image`, `twitter:image`, JSON-LD), `robots.txt`, `sitemap.xml` og `README.md`.
+2. Det nye domæne (både apex og `www`) i **Firebase Console → Authentication → Settings → Authorised domains**, så login og "Glemt adgangskode?" virker uden blokering.
+3. Cloudflare Custom Domains / redirect mellem `www` og apex-domænet, så der kun findes én kanonisk URL.
