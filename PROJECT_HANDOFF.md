@@ -2,7 +2,7 @@
 
 > **Status lige nu:** **Lanceret på `https://damsgaard-galloway.dk`!** Grundsiden, det mor-venlige admin-panel (5 faner inkl. *Sponsorer*), stamtavler, dyrskueresultater, Cloudflare Workers-hosting (separat konto til gården), Firebase Authorised domains og opdaterede `firestore.rules` er alle på plads og offentliggjort.
 >
-> **Næste (valgfri) opfølgning:** Så snart navneserverne fra one.com er slået helt igennem, kan I klikke *Indlæs Aland som sponsor* under fanen *Sponsorer* i admin, teste kontaktformularen én gang, indsende `https://damsgaard-galloway.dk/sitemap.xml` i Google Search Console, og opsige one.coms gamle webhotel/Website Builder (men **beholde** `.dk`-domænet via Punktum dk).
+> **Næste (valgfri) opfølgning:** Så snart navneserverne fra one.com er slået helt igennem, kan I klikke *Indlæs Aland som sponsor* under fanen *Sponsorer* i admin, teste kontaktformularen én gang, teste delingskort på Facebook/LinkedIn, og opsige one.coms gamle webhotel/Website Builder (men **beholde** `.dk`-domænet via Punktum dk).
 
 ---
 
@@ -30,7 +30,8 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
   - `[x]` Opdateret alle 44 SEO-URL'er i de 8 HTML-sider, `robots.txt`, `sitemap.xml` og `README.md` til `https://damsgaard-galloway.dk/`.
   - `[x]` Tilføjet `damsgaard-galloway.dk` i Cloudflare, slettet gamle one.com `A`/`AAAA`-records, sat `curt.ns.cloudflare.com` & `vivienne.ns.cloudflare.com` i one.com, og koblet `damsgaard-galloway.dk` + `www.damsgaard-galloway.dk` på Workerens **Custom Domains**.
   - `[x]` Tilføjet både `damsgaard-galloway.dk` og `www.damsgaard-galloway.dk` i **Firebase Console → Authentication → Settings → Authorised domains** og trykket **Publish** på `firestore.rules`.
-  - `[ ]` Indsende `https://damsgaard-galloway.dk/sitemap.xml` i Google Search Console og teste delingskort på Facebook/LinkedIn.
+  - `[x]` Verificeret `https://damsgaard-galloway.dk/` i Google Search Console (HTML-tag i `index.html`) og indsendt `https://damsgaard-galloway.dk/sitemap.xml` med status *Success*.
+  - `[ ]` Teste delingskort på Facebook/LinkedIn.
 
 ---
 
