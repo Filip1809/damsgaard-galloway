@@ -28,7 +28,8 @@ import {
   safePedigreeUrl,
   safeWebsiteUrl,
   formatDanishDate,
-  parseEventDateParts,
+  formatDanishDateRange,
+  formatEventDateBadge,
   uploadToCloudinary,
   uploadPedigreeToCloudinary
 } from "./firebase-config.js";
@@ -162,8 +163,15 @@ const eventFormTitle = document.getElementById("eventFormTitle");
 const eventCancelEditBtn = document.getElementById("eventCancelEditBtn");
 const eventIdInput = document.getElementById("eventId");
 const eventDateInput = document.getElementById("eventDate");
+const eventEndDateInput = document.getElementById("eventEndDate");
+const eventCategoryInput = document.getElementById("eventCategory");
+const eventTimeInput = document.getElementById("eventTime");
 const eventTitleInput = document.getElementById("eventTitle");
+const eventLocationInput = document.getElementById("eventLocation");
 const eventDescriptionInput = document.getElementById("eventDescription");
+const eventLinkInput = document.getElementById("eventLink");
+const eventLinkLabelInput = document.getElementById("eventLinkLabel");
+const eventAllowInquiryInput = document.getElementById("eventAllowInquiry");
 const eventSubmitBtn = document.getElementById("eventSubmitBtn");
 
 // ---------- DOM: Show Results (Dyrskuer) ----------
@@ -1172,6 +1180,13 @@ function resetEventForm() {
   eventForm.reset();
   eventIdInput.value = "";
   eventDateInput.value = todayIsoDate();
+  if (eventEndDateInput) eventEndDateInput.value = "";
+  if (eventCategoryInput) eventCategoryInput.value = "";
+  if (eventTimeInput) eventTimeInput.value = "";
+  if (eventLocationInput) eventLocationInput.value = "";
+  if (eventLinkInput) eventLinkInput.value = "";
+  if (eventLinkLabelInput) eventLinkLabelInput.value = "";
+  if (eventAllowInquiryInput) eventAllowInquiryInput.checked = false;
   eventFormTitle.textContent = "Opret ny begivenhed";
   eventSubmitBtn.textContent = "Gem begivenhed";
   eventCancelEditBtn.hidden = true;
@@ -1220,18 +1235,34 @@ function renderAdminEvents() {
 
   adminEventsList.innerHTML = events
     .map((ev) => {
-      const { day, month } = parseEventDateParts(ev.date);
+      const badge = formatEventDateBadge(ev.date, ev.endDate);
+      const dateRangeLabel = formatDanishDateRange(ev.date, ev.endDate);
+      const metaParts = [ev.time, ev.location].filter(Boolean).join(" · ");
+      const linkUrl = safeWebsiteUrl(ev.link);
+      const pills = [];
+      if (ev.category) {
+        pills.push(`<span class="admin-pill">${escapeHtml(ev.category)}</span>`);
+      }
+      if (linkUrl) {
+        pills.push(`<span class="admin-pill admin-pill-pedigree">Link</span>`);
+      }
+      if (ev.allowInquiry) {
+        pills.push(`<span class="admin-pill is-sale">Tilmelding</span>`);
+      }
+
       return `
         <article class="admin-row-card admin-row-event" data-event-id="${escapeHtml(ev.id)}">
-          <div class="event-date" aria-label="${escapeHtml(formatDanishDate(ev.date))}">
-            <strong>${escapeHtml(day)}</strong>
-            <span>${escapeHtml(month)}</span>
+          <div class="event-date${badge.isRange ? " is-range" : ""}" aria-label="${escapeHtml(dateRangeLabel)}">
+            <strong>${escapeHtml(badge.primary)}</strong>
+            <span>${escapeHtml(badge.secondary)}</span>
           </div>
           <div class="admin-row-body">
             <div class="admin-row-top">
               <h3>${escapeHtml(ev.title)}</h3>
-              <span class="admin-date-label">${escapeHtml(formatDanishDate(ev.date))}</span>
+              <span class="admin-date-label">${escapeHtml(dateRangeLabel)}</span>
             </div>
+            ${pills.length ? `<div class="admin-row-pills admin-event-pills">${pills.join("")}</div>` : ""}
+            ${metaParts ? `<p class="admin-row-sub">${escapeHtml(metaParts)}</p>` : ""}
             ${ev.description ? `<p class="admin-row-meta">${escapeHtml(ev.description)}</p>` : ""}
 
             <div class="admin-row-controls">
@@ -1259,8 +1290,15 @@ adminEventsList.addEventListener("click", async (e) => {
     if (!ev) return;
     eventIdInput.value = ev.id;
     eventDateInput.value = ev.date || todayIsoDate();
+    if (eventEndDateInput) eventEndDateInput.value = ev.endDate || "";
+    if (eventCategoryInput) eventCategoryInput.value = ev.category || "";
+    if (eventTimeInput) eventTimeInput.value = ev.time || "";
     eventTitleInput.value = ev.title || "";
+    if (eventLocationInput) eventLocationInput.value = ev.location || "";
     eventDescriptionInput.value = ev.description || "";
+    if (eventLinkInput) eventLinkInput.value = ev.link || "";
+    if (eventLinkLabelInput) eventLinkLabelInput.value = ev.linkLabel || "";
+    if (eventAllowInquiryInput) eventAllowInquiryInput.checked = Boolean(ev.allowInquiry);
     eventFormTitle.textContent = "Redigér begivenhed";
     eventSubmitBtn.textContent = "Gem ændringer";
     eventCancelEditBtn.hidden = false;
@@ -1293,23 +1331,55 @@ adminEventsList.addEventListener("click", async (e) => {
 eventForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const date = eventDateInput.value.trim();
+  const endDate = eventEndDateInput ? eventEndDateInput.value.trim() : "";
+  const category = eventCategoryInput ? eventCategoryInput.value.trim() : "";
+  const time = eventTimeInput ? eventTimeInput.value.trim() : "";
   const title = eventTitleInput.value.trim();
+  const location = eventLocationInput ? eventLocationInput.value.trim() : "";
+  const description = eventDescriptionInput.value.trim();
+  const rawLink = eventLinkInput ? eventLinkInput.value.trim() : "";
+  const linkLabel = eventLinkLabelInput ? eventLinkLabelInput.value.trim() : "";
+  const allowInquiry = eventAllowInquiryInput ? Boolean(eventAllowInquiryInput.checked) : false;
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    showNotice("Vælg en gyldig dato.", "error");
+    showNotice("Vælg en gyldig startdato.", "error");
     eventDateInput.focus();
     return;
+  }
+  if (endDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+      showNotice("Vælg en gyldig slutdato eller lad feltet stå tomt.", "error");
+      eventEndDateInput.focus();
+      return;
+    }
+    if (endDate < date) {
+      showNotice("Slutdatoen kan ikke ligge før startdatoen.", "error");
+      eventEndDateInput.focus();
+      return;
+    }
   }
   if (!title) {
     showNotice("Indtast venligst en titel på begivenheden.", "error");
     eventTitleInput.focus();
     return;
   }
+  if (rawLink && !safeWebsiteUrl(rawLink)) {
+    showNotice("Linket skal starte med https:// (fx https://landsskuet.dk).", "error");
+    eventLinkInput.focus();
+    return;
+  }
 
   const payload = {
     date,
+    endDate: endDate && endDate !== date ? endDate : "",
+    category,
+    time,
     title,
-    description: eventDescriptionInput.value.trim(),
+    location,
+    description,
+    link: rawLink ? safeWebsiteUrl(rawLink) : "",
+    linkLabel: rawLink ? linkLabel : "",
+    allowInquiry,
     updatedAt: serverTimestamp()
   };
 

@@ -47,10 +47,18 @@ rules_version = '2';
 //
 // Collection: events
 // Document ID: auto-generated or slug
-// Fields (all required; exact allowed keys):
-//   - date: string (required, YYYY-MM-DD, 10 chars) - Event date
+// Fields (exact allowed keys; `endDate`, `time`, `location`, `category`,
+// `link`, `linkLabel`, `allowInquiry` optional for backwards compatibility):
+//   - date: string (required, YYYY-MM-DD, 10 chars) - Event start date
+//   - endDate: string (optional, empty or YYYY-MM-DD >= date, 10 chars) - Optional end date for multi-day events
+//   - time: string (optional, 0..60 chars) - Optional time string (e.g. "10:00-15:00")
+//   - location: string (optional, 0..160 chars) - Optional location/venue
+//   - category: string (optional, enum: '' | 'Dyrskue' | 'Åbent hus' | 'Naturvandring' | 'Kåring' | 'Andet') - Optional event category
 //   - title: string (required, 1..180 chars) - Event title
 //   - description: string (required, 0..600 chars) - Event description
+//   - link: string (optional, 0..1000 chars; empty or `https://...`) - Optional external URL
+//   - linkLabel: string (optional, 0..60 chars) - Optional custom button label for external link
+//   - allowInquiry: bool (optional) - Whether to show a pre-filled "Spørg / tilmeld" contact button
 //   - createdAt: timestamp (required, serverTimestamp on create, immutable on update)
 //   - updatedAt: timestamp (required, serverTimestamp on create & update)
 //
@@ -229,13 +237,31 @@ service cloud.firestore {
 
     function isValidEvent(data) {
       let allowedFields = [
+        'date', 'endDate', 'time', 'location', 'category',
+        'title', 'description', 'link', 'linkLabel', 'allowInquiry',
+        'createdAt', 'updatedAt'
+      ];
+      let requiredFields = [
         'date', 'title', 'description', 'createdAt', 'updatedAt'
       ];
       return hasOnlyAllowedFields(allowedFields) &&
-        hasRequiredFields(allowedFields) &&
+        hasRequiredFields(requiredFields) &&
         isValidIsoDate(data.date) &&
+        (!('endDate' in data) || (
+          data.endDate is string &&
+          (data.endDate == "" || (isValidIsoDate(data.endDate) && data.endDate >= data.date))
+        )) &&
+        (!('time' in data) || isValidString(data.time, 0, 60)) &&
+        (!('location' in data) || isValidString(data.location, 0, 160)) &&
+        (!('category' in data) || (
+          data.category is string &&
+          data.category in ['', 'Dyrskue', 'Åbent hus', 'Naturvandring', 'Kåring', 'Andet']
+        )) &&
         isValidString(data.title, 1, 180) &&
         isValidString(data.description, 0, 600) &&
+        (!('link' in data) || isValidWebsiteUrl(data.link)) &&
+        (!('linkLabel' in data) || isValidString(data.linkLabel, 0, 60)) &&
+        (!('allowInquiry' in data) || data.allowInquiry is bool) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }

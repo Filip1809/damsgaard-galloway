@@ -435,18 +435,39 @@ export const SEED_NEWS = [
 export const SEED_EVENTS = [
   {
     date: "2026-05-24",
+    endDate: "",
+    time: "10:00-15:00",
+    location: "Spåbækvej 1, 6973 Ørnhøj",
+    category: "Åbent hus",
     title: "Åbent hus på gården",
-    description: "Ørnhøj · Mød dyrene og hør om naturpleje"
+    description: "Mød Galloway-flokken på tæt hold, hør om vores avl og få en snak om naturpleje i Vestjylland.",
+    link: "",
+    linkLabel: "",
+    allowInquiry: true
   },
   {
-    date: "2026-06-06",
-    title: "Regionalt dyrskue",
-    description: "Vi medbringer udvalgte kvier og ungdyr"
+    date: "2026-07-02",
+    endDate: "2026-07-04",
+    time: "09:00-17:00",
+    location: "MCH Messecenter Herning",
+    category: "Dyrskue",
+    title: "Landsskuet i Herning",
+    description: "Vi udstiller udvalgte dyr fra besætningen. Kig endelig forbi staldene og hils på os og dyrene.",
+    link: "https://landsskuet.dk",
+    linkLabel: "Se program",
+    allowInquiry: false
   },
   {
     date: "2026-09-19",
+    endDate: "",
+    time: "13:00-15:30",
+    location: "Spåbækvej 1, 6973 Ørnhøj",
+    category: "Naturvandring",
     title: "Efterårsvandring i naturplejeområdet",
-    description: "Spåbækvej 1 · For både voksne og børn"
+    description: "Tag med på en rolig gåtur på engene og oplev, hvordan helårsafgræsning skaber liv i naturen.",
+    link: "",
+    linkLabel: "",
+    allowInquiry: true
   }
 ];
 

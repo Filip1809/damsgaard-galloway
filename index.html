@@ -405,6 +405,28 @@
       </div>
     </section>
 
+    <!-- Kommende begivenheder i kalenderen (max 3 kommende datoer) -->
+    <section class="section" id="homeEventsSection">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Kalender</p>
+            <h2>Kommende begivenheder</h2>
+            <p class="muted section-intro">
+              Mød os og dyrene på dyrskuer, til åbent hus og på naturvandringer gennem sæsonen.
+            </p>
+          </div>
+          <a href="nyheder.html#kalender" class="btn-link">
+            Se hele kalenderen <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="home-events-grid" id="homeEventsGrid">
+          <!-- Udfyldes dynamisk fra script.js (op til 3 kommende begivenheder) -->
+        </div>
+      </div>
+    </section>
+
     <!-- Samarbejdspartnere & sponsorer (dynamisk fra Firestore) -->
     <section class="section section-tinted section-sponsors" id="homeSponsorsSection" hidden>
       <div class="container">

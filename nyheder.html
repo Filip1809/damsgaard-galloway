@@ -146,8 +146,29 @@
       </div>
     </section>
 
+    <!-- Kommende begivenheder i kalenderen -->
+    <section class="section" id="kalender">
+      <div class="container">
+        <aside class="calendar-panel" aria-label="Kommende begivenheder">
+          <div class="calendar-panel-head">
+            <div>
+              <p class="eyebrow">Kalender</p>
+              <h2>Kommende datoer</h2>
+              <p class="muted calendar-sub">
+                Opdateres løbende gennem sæsonen med dyrskuer, åbent hus, kåringer og naturvandringer.
+              </p>
+            </div>
+          </div>
+
+          <ul class="event-list" id="eventList">
+            <!-- Udfyldes dynamisk fra Firestore via script.js -->
+          </ul>
+        </aside>
+      </div>
+    </section>
+
     <!-- Nyhedsindlæg i magasin-layout -->
-    <section class="section">
+    <section class="section section-tinted">
       <div class="container">
         <div class="section-head">
           <div>
@@ -166,7 +187,7 @@
     </section>
 
     <!-- Presseomtaler (klikbare kort) -->
-    <section class="section section-tinted" id="presse">
+    <section class="section" id="presse">
       <div class="container">
         <div class="section-head">
           <div>
@@ -281,21 +302,6 @@
             </span>
           </a>
         </div>
-      </div>
-    </section>
-
-    <!-- Kommende begivenheder i kalenderen -->
-    <section class="section" id="kalender">
-      <div class="container">
-        <aside class="calendar-panel" aria-label="Kommende begivenheder">
-          <p class="eyebrow">Kalender</p>
-          <h2>Kommende datoer</h2>
-          <p class="muted calendar-sub">Opdateres løbende gennem sæsonen med åbent hus, dyrskuer og naturvandringer.</p>
-
-          <ul class="event-list" id="eventList">
-            <!-- Udfyldes dynamisk fra Firestore via script.js -->
-          </ul>
-        </aside>
       </div>
     </section>
 

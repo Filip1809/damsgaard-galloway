@@ -15,7 +15,8 @@ import {
   safeWebsiteUrl,
   safeTelHref,
   formatDanishDate,
-  parseEventDateParts
+  formatDanishDateRange,
+  formatEventDateBadge
 } from "./firebase-config.js";
 
 import { SEED_SPONSORS } from "./seed-data.js";
@@ -559,10 +560,150 @@ function renderNewsList() {
   initScrollReveal(newsList);
 }
 
-// ---------- Render: Kalender (nyheder.html) ----------
+// ---------- Render: Kalender (index.html og nyheder.html) ----------
 const eventList = document.getElementById("eventList");
+const homeEventsGrid = document.getElementById("homeEventsGrid");
+
+function getTodayIsoDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getEventCategoryClass(category) {
+  switch (String(category || "").trim()) {
+    case "Dyrskue":
+      return "is-dyrskue";
+    case "Åbent hus":
+      return "is-aabent-hus";
+    case "Naturvandring":
+      return "is-naturvandring";
+    case "Kåring":
+      return "is-kaaring";
+    default:
+      return "";
+  }
+}
+
+function createEventMetaHtml(ev) {
+  const items = [];
+  if (ev.time) {
+    items.push(`
+      <span class="event-meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        ${escapeHtml(ev.time)}
+      </span>
+    `);
+  }
+  if (ev.location) {
+    items.push(`
+      <span class="event-meta-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        ${escapeHtml(ev.location)}
+      </span>
+    `);
+  }
+  return items.length ? `<div class="event-meta-row">${items.join("")}</div>` : "";
+}
+
+function createEventActionsHtml(ev, dateRangeLabel) {
+  const linkUrl = safeWebsiteUrl(ev.link);
+  const actions = [];
+
+  if (linkUrl) {
+    const label = String(ev.linkLabel || "").trim() || "Læs mere";
+    actions.push(`
+      <a href="${escapeHtml(linkUrl)}" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">
+        ${escapeHtml(label)} <span class="btn-arrow" aria-hidden="true">&#8599;</span>
+      </a>
+    `);
+  }
+
+  if (ev.allowInquiry) {
+    const inquiryUrl = buildContactUrl(
+      `Spørgsmål / tilmelding: ${ev.title}`,
+      `Hej Damsgaard Galloway,\n\nJeg vil gerne høre mere eller tilmelde mig "${ev.title}" (${dateRangeLabel}).`
+    );
+    actions.push(`
+      <a href="${escapeHtml(inquiryUrl)}" class="btn-link">
+        Spørg / tilmeld <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    `);
+  }
+
+  return actions.length ? `<div class="event-actions">${actions.join("")}</div>` : "";
+}
+
+function renderHomeEvents() {
+  if (!homeEventsGrid) return;
+
+  if (events.length === 0) {
+    homeEventsGrid.classList.remove("home-events-grid");
+    homeEventsGrid.innerHTML = `
+      <div class="empty-state">
+        <p class="eyebrow">Kalender</p>
+        <h3>Ingen kommende datoer i kalenderen lige nu</h3>
+        <p>Vi opdaterer løbende med dyrskuer, åbent hus og naturvandringer gennem sæsonen.</p>
+        <a href="kontakt.html" class="btn btn-primary">Kontakt gården</a>
+      </div>
+    `;
+    initScrollReveal(homeEventsGrid);
+    return;
+  }
+
+  const today = getTodayIsoDate();
+  const upcoming = events.filter((ev) => String(ev.endDate || ev.date || "") >= today);
+  const featured = (upcoming.length > 0 ? upcoming : events.slice(-3)).slice(0, 3);
+
+  homeEventsGrid.className = "home-events-grid";
+  if (featured.length === 1) {
+    homeEventsGrid.classList.add("is-single");
+  } else if (featured.length === 2) {
+    homeEventsGrid.classList.add("is-two");
+  }
+  homeEventsGrid.innerHTML = featured
+    .map((ev) => {
+      const badge = formatEventDateBadge(ev.date, ev.endDate);
+      const dateRangeLabel = formatDanishDateRange(ev.date, ev.endDate);
+      const catClass = getEventCategoryClass(ev.category);
+      const metaHtml = createEventMetaHtml(ev);
+      const actionsHtml = createEventActionsHtml(ev, dateRangeLabel);
+
+      return `
+        <article class="home-event-card">
+          <div class="home-event-head">
+            <div class="event-date${badge.isRange ? " is-range" : ""}" aria-label="${escapeHtml(dateRangeLabel)}">
+              <strong>${escapeHtml(badge.primary)}</strong>
+              <span>${escapeHtml(badge.secondary)}</span>
+            </div>
+            <div class="home-event-head-meta">
+              ${ev.category ? `<span class="event-category-pill ${catClass}">${escapeHtml(ev.category)}</span>` : ""}
+              <span class="event-full-date">${escapeHtml(dateRangeLabel)}</span>
+            </div>
+          </div>
+          <h3>${escapeHtml(ev.title)}</h3>
+          ${metaHtml}
+          ${ev.description ? `<p class="event-desc muted">${escapeHtml(ev.description)}</p>` : ""}
+          ${actionsHtml}
+        </article>
+      `;
+    })
+    .join("");
+
+  initScrollReveal(homeEventsGrid);
+}
 
 function renderEvents() {
+  renderHomeEvents();
+
   if (!eventList) return;
   if (events.length === 0) {
     eventList.innerHTML = `
@@ -576,18 +717,36 @@ function renderEvents() {
     return;
   }
 
-  eventList.innerHTML = events
+  const today = getTodayIsoDate();
+  const upcoming = events.filter((ev) => String(ev.endDate || ev.date || "") >= today);
+  const past = events.filter((ev) => String(ev.endDate || ev.date || "") < today).reverse();
+  const ordered = [...upcoming, ...past];
+
+  eventList.innerHTML = ordered
     .map((ev) => {
-      const { day, month } = parseEventDateParts(ev.date);
+      const isPast = String(ev.endDate || ev.date || "") < today;
+      const badge = formatEventDateBadge(ev.date, ev.endDate);
+      const dateRangeLabel = formatDanishDateRange(ev.date, ev.endDate);
+      const catClass = getEventCategoryClass(ev.category);
+      const metaHtml = createEventMetaHtml(ev);
+      const actionsHtml = isPast ? "" : createEventActionsHtml(ev, dateRangeLabel);
+
       return `
-        <li>
-          <div class="event-date" aria-label="${escapeHtml(formatDanishDate(ev.date))}">
-            <strong>${escapeHtml(day)}</strong>
-            <span>${escapeHtml(month)}</span>
+        <li class="event-card-item${isPast ? " is-past" : ""}">
+          <div class="event-date${badge.isRange ? " is-range" : ""}" aria-label="${escapeHtml(dateRangeLabel)}">
+            <strong>${escapeHtml(badge.primary)}</strong>
+            <span>${escapeHtml(badge.secondary)}</span>
           </div>
-          <div>
+          <div class="event-card-body">
+            <div class="event-card-top">
+              ${ev.category ? `<span class="event-category-pill ${catClass}">${escapeHtml(ev.category)}</span>` : ""}
+              <span class="event-full-date">${escapeHtml(dateRangeLabel)}</span>
+              ${isPast ? `<span class="event-past-tag">Afholdt</span>` : ""}
+            </div>
             <h3>${escapeHtml(ev.title)}</h3>
-            ${ev.description ? `<p class="muted">${escapeHtml(ev.description)}</p>` : ""}
+            ${metaHtml}
+            ${ev.description ? `<p class="event-desc muted">${escapeHtml(ev.description)}</p>` : ""}
+            ${actionsHtml}
           </div>
         </li>
       `;
@@ -924,6 +1083,10 @@ async function loadDynamicContent() {
   if (newsList) {
     newsList.innerHTML = createLoadingMarkup("Henter nyheder...");
   }
+  if (homeEventsGrid) {
+    homeEventsGrid.classList.remove("home-events-grid");
+    homeEventsGrid.innerHTML = createLoadingMarkup("Henter kommende begivenheder...");
+  }
   if (eventList) {
     eventList.innerHTML = `<li class="event-empty">${createLoadingMarkup("Henter kalender...")}</li>`;
   }
@@ -953,10 +1116,11 @@ async function loadDynamicContent() {
     );
   }
 
-  if (eventList) {
+  if (eventList || homeEventsGrid) {
     tasks.push(
       fetchEvents().catch((err) => {
         console.error("Fejl ved hentning af events fra Firestore:", err);
+        showLoadError(homeEventsGrid, "kommende begivenheder");
         if (eventList) {
           eventList.innerHTML = `
             <li class="event-empty">

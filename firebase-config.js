@@ -144,15 +144,74 @@ export function parseEventDateParts(isoDate) {
   const str = String(isoDate ?? "").trim();
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
   if (!match) {
-    return { day: "—", month: "", year: "" };
+    return { day: "—", dayNum: null, month: "", monthLong: "", monthIdx: -1, year: "" };
   }
 
   const year = match[1];
   const monthIdx = Number(match[2]) - 1;
+  const dayNum = Number(match[3]);
   const day = match[3];
   const month = monthIdx >= 0 && monthIdx <= 11 ? DANISH_MONTHS_SHORT[monthIdx] : "";
+  const monthLong = monthIdx >= 0 && monthIdx <= 11 ? DANISH_MONTHS[monthIdx] : "";
 
-  return { day, month, year };
+  return { day, dayNum, month, monthLong, monthIdx, year };
+}
+
+export function formatEventDateBadge(startIso, endIso = "") {
+  const start = parseEventDateParts(startIso);
+  const cleanEnd = String(endIso ?? "").trim();
+  if (!cleanEnd || cleanEnd <= String(startIso ?? "").trim()) {
+    return {
+      primary: start.day,
+      secondary: start.month,
+      isRange: false
+    };
+  }
+
+  const end = parseEventDateParts(cleanEnd);
+  if (!end.dayNum || !start.dayNum) {
+    return {
+      primary: start.day,
+      secondary: start.month,
+      isRange: false
+    };
+  }
+
+  if (start.year === end.year && start.monthIdx === end.monthIdx) {
+    return {
+      primary: `${start.dayNum}-${end.dayNum}`,
+      secondary: start.month,
+      isRange: true
+    };
+  }
+
+  return {
+    primary: `${start.dayNum}-${end.dayNum}`,
+    secondary: `${start.month}/${end.month}`,
+    isRange: true
+  };
+}
+
+export function formatDanishDateRange(startIso, endIso = "") {
+  const cleanStart = String(startIso ?? "").trim();
+  const cleanEnd = String(endIso ?? "").trim();
+  if (!cleanEnd || cleanEnd <= cleanStart) {
+    return formatDanishDate(cleanStart);
+  }
+
+  const start = parseEventDateParts(cleanStart);
+  const end = parseEventDateParts(cleanEnd);
+  if (!start.dayNum || !end.dayNum) {
+    return formatDanishDate(cleanStart);
+  }
+
+  if (start.year === end.year && start.monthIdx === end.monthIdx) {
+    return `${start.dayNum}.-${end.dayNum}. ${start.monthLong} ${start.year}`;
+  }
+  if (start.year === end.year) {
+    return `${start.dayNum}. ${start.monthLong} til ${end.dayNum}. ${end.monthLong} ${start.year}`;
+  }
+  return `${formatDanishDate(cleanStart)} til ${formatDanishDate(cleanEnd)}`;
 }
 
 // ---------- Direkte upload til Cloudinary ----------

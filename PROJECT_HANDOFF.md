@@ -32,6 +32,11 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
   - `[x]` Tilføjet både `damsgaard-galloway.dk` og `www.damsgaard-galloway.dk` i **Firebase Console → Authentication → Settings → Authorised domains** og trykket **Publish** på `firestore.rules`.
   - `[x]` Verificeret `https://damsgaard-galloway.dk/` i Google Search Console (HTML-tag i `index.html`) og indsendt `https://damsgaard-galloway.dk/sitemap.xml` med status *Success*.
   - `[ ]` Teste delingskort på Facebook/LinkedIn.
+- `[x] Fase 8: Udvidet kalender (admin + forside + nyheder)`:
+  - `[x]` Udvidet kalender-skema med valgfrie felter: `endDate` (flerdages-dyrskuer), `category` (`Dyrskue`, `Åbent hus`, `Naturvandring`, `Kåring`, `Andet`), `time`, `location`, `link`, `linkLabel` og `allowInquiry` ("Spørg / tilmeld"-knap).
+  - `[x]` Opdateret `admin.html`, `admin.js`, `firebase-config.js`, `seed-data.js`, `script.js`, `styles.css` og `firestore.rules`.
+  - `[x]` Tilføjet sektionen **Kommende begivenheder** (op til 3 datoer) på forsiden (`index.html`) og flyttet kalenderen helt til tops på `nyheder.html`.
+  - `[x]` Offentliggjort den opdaterede `firestore.rules` i Firebase Console.
 
 ---
 

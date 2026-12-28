@@ -646,24 +646,75 @@
                 <form id="eventForm" novalidate>
                   <input type="hidden" id="eventId" />
 
-                  <div class="form-row">
-                    <label for="eventDate">Dato *</label>
-                    <input id="eventDate" type="date" required />
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="eventDate">Startdato *</label>
+                      <input id="eventDate" type="date" required />
+                    </div>
+                    <div class="form-row">
+                      <label for="eventEndDate">Slutdato (valgfrit)</label>
+                      <input id="eventEndDate" type="date" />
+                    </div>
+                  </div>
+
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="eventCategory">Kategori</label>
+                      <select id="eventCategory">
+                        <option value="">Ingen kategori</option>
+                        <option value="Dyrskue">Dyrskue</option>
+                        <option value="Åbent hus">Åbent hus</option>
+                        <option value="Naturvandring">Naturvandring</option>
+                        <option value="Kåring">Kåring</option>
+                        <option value="Andet">Andet</option>
+                      </select>
+                    </div>
+                    <div class="form-row">
+                      <label for="eventTime">Tidspunkt (valgfrit)</label>
+                      <input id="eventTime" type="text" maxlength="60" placeholder="Fx 10:00-15:00" />
+                    </div>
                   </div>
 
                   <div class="form-row">
                     <label for="eventTitle">Titel *</label>
-                    <input id="eventTitle" type="text" maxlength="180" placeholder="Fx Åbent hus på gården" required />
+                    <input id="eventTitle" type="text" maxlength="180" placeholder="Fx Landsskuet i Herning eller Åbent hus" required />
                   </div>
 
                   <div class="form-row">
-                    <label for="eventDescription">Kort beskrivelse / sted</label>
+                    <label for="eventLocation">Sted (valgfrit)</label>
+                    <input id="eventLocation" type="text" maxlength="160" placeholder="Fx MCH Messecenter Herning eller Spåbækvej 1, Ørnhøj" />
+                  </div>
+
+                  <div class="form-row">
+                    <label for="eventDescription">Kort beskrivelse (valgfrit)</label>
                     <textarea
                       id="eventDescription"
                       rows="3"
                       maxlength="600"
-                      placeholder="Fx Ørnhøj · Mød dyrene og hør om naturpleje"
+                      placeholder="Fx Mød dyrene og hør om naturpleje og vores avl"
                     ></textarea>
+                  </div>
+
+                  <div class="form-two">
+                    <div class="form-row">
+                      <label for="eventLink">Link (valgfrit)</label>
+                      <input id="eventLink" type="url" maxlength="1000" placeholder="https://landsskuet.dk" />
+                    </div>
+                    <div class="form-row">
+                      <label for="eventLinkLabel">Knaptekst til link</label>
+                      <input id="eventLinkLabel" type="text" maxlength="60" placeholder="Fx Se program" />
+                    </div>
+                  </div>
+
+                  <div class="admin-sale-toggle-box">
+                    <label class="admin-switch-label" for="eventAllowInquiry">
+                      <input id="eventAllowInquiry" type="checkbox" class="admin-switch-input" />
+                      <span class="admin-switch-track" aria-hidden="true"></span>
+                      <span>
+                        <strong>Vis "Spørg / tilmeld"-knap</strong>
+                        <small class="muted">Gør det nemt for besøgende at skrive til gården om begivenheden</small>
+                      </span>
+                    </label>
                   </div>
 
                   <div class="admin-form-actions">
