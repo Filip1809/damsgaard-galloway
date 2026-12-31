@@ -27,8 +27,15 @@
 - **Typografi:** `Playfair Display` til overskrifter (`h1`–`h3`) og `Plus Jakarta Sans` til brødtekst, knapper og admin-UI. Begge indlæses non-blocking fra Google Fonts på alle sider.
 - **Stier og sprog:**
   - Brug altid relative stier til lokale billeder, dokumenter, CSS og JS (`images/...`, `documents/stamtavler/...`, `styles.css`, `script.js`), så siden virker identisk lokalt, på GitHub Pages og på eget domæne via Cloudflare.
-  - Skriv al brugervendt dansk brødtekst naturligt og jordnært uden tankestreger (ingen em-dashes i brødtekst; i `<title>` kan en kort separator som `|` eller `-` bruges).
+  - Skriv al brugervendt dansk brødtekst naturligt og jordnært uden tankestreger (ingen em-dashes i brødtekst; i `<title>` kan en kort separator som `|` eller `-` bruges) og uden retoriske kontrast-vendinger som "ikke X, det er Y".
+  - Hold den danske `privatlivspolitik.html` opdateret, hver gang kontaktformular, databehandlere, cookies eller tracking ændres.
   - Respektér altid `prefers-reduced-motion` i CSS og JS.
+
+## Eksplicitte forbud (Hard Bans)
+- Ingen retoriske kontrast-vendinger ("ikke X, det er Y") eller tankestreger (em-dashes) i brugervendt dansk brødtekst.
+- Ingen flueben (`✓`) i punktlister; brug rene typografiske midtpunkter (`·`) eller `1px`-linjer i stedet.
+- Ingen frosted glass eller `backdrop-blur` på fastgjorte bjælker; hold sticky flader helt solide.
+- Ingen pil-forskydning (`translateX`) ved hover; hold hover-overgange rent farve- eller kantbaserede.
 
 ## Tekniske grænser (Hard Rules)
 - **Intet build-step og ingen tunge frameworks:** Projektet skal forblive ren HTML5, CSS3 og Vanilla JavaScript (ES-moduler) med Firebase v11 Web SDK via CDN, så det er let at hoste gratis og vedligeholde i årevis.
@@ -36,6 +43,14 @@
 - **Sikkerhed ved data og HTML:** Al bruger- og databasetekst, der indsættes i DOM'en, skal escapes gennem `escapeHtml()`, og URL'er til billeder/stamtavler skal altid valideres gennem `safeImageUrl()` og `safePedigreeUrl()`.
 - **Skema-synkronisering:** Hvis et felt tilføjes, omdøbes eller fjernes i `admin.js` eller `seed-data.js`, skal `firestore.rules` opdateres og offentliggøres i Firebase Console samtidig, ellers afviser Firestore skrivningen.
 - **Admin må aldrig indekseres:** `admin.html` skal altid beholde `<meta name="robots" content="noindex, nofollow" />`.
+
+## Jura, GDPR og tilgængelighed (dansk/EU-standard)
+Enhver offentlig side skal som standard overholde dansk og EU-lovgivning (GDPR, Cookiebekendtgørelsen, Markedsføringsloven, E-handelsloven og WCAG 2.1 AA):
+- **Privatlivspolitik og formularnote (GDPR art. 13):** Enhver side med kontaktformular eller brugerdata skal have en dansk `Privatlivspolitik` (`privatlivspolitik.html`) linket i footeren på alle sider og lige ved siden af send-knappen. Oplys dataansvarlig (navn, adresse, CVR, e-mail), formål, tredjeparts-databehandlere (f.eks. Web3Forms, Cloudflare, Firebase, Sanity, Cloudinary, Google Fonts), opbevaringsperiode og brugerrettigheder (herunder klageadgang til Datatilsynet). Indsaml kun strengt nødvendige felter.
+- **Nul tracking som standard:** Tilføj aldrig analytics, marketing-pixels eller tredjeparts `<iframe>`-embeds (Google Maps, YouTube, sociale widgets), medmindre kunden beder om det. Brug almindelige eksterne links (`rel="noopener noreferrer"`). Hvis ikke-nødvendige cookies eller trackere nogensinde tilføjes, skal de først blokeres bag et gyldigt cookie-samtykkebanner; ellers skal det fremgå tydeligt i privatlivspolitikken, at der ikke bruges tracking-cookies.
+- **Virksomhedsoplysninger, priser og ærlig tekst:** Vis virksomhedsnavn, fysisk adresse, e-mail, telefon og CVR i footer og kontaktside. Generér aldrig falske anmeldelser, opdigtede udtalelser eller udokumenterede påstande. Angiv forbrugerpriser tydeligt `inkl. moms` (samt fragt- og leveringsvilkår hvor relevant), markér sponsorer og partnere tydeligt, og medtag korte uforpligtende forbehold/vilkår ved opslag og ydelser.
+- **Ophavsret og offentlige filer:** Brug kun fotos og logoer, som kunden ejer eller har gyldig licens til, og sørg for at offentlige PDF'er og dokumenter (f.eks. stamtavler) aldrig eksponerer utilsigtede personoplysninger om tredjepart.
+- **Tastatur og WCAG 2.1 AA-tilgængelighed:** Inkludér altid `lang`-attribut, skip-to-content-link, beskrivende `alt`-tekster, tydelige knaplabels, WCAG AA-kontrast, synlige `:focus-visible`-rammer på alle kontroller (aldrig `outline: none` uden en højkontrast-erstatning), `aria-invalid` ved formularfejl samt tastatur-fokusfælde og fokusgendannelse i modaler og mobilmenuer.
 
 ## Git og commits
 - Brug Conventional Commits med korte, klare beskeder på dansk:
