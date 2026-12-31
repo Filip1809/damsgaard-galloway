@@ -23,6 +23,10 @@ Forklaring på markører: `[x]` = afsluttet, `[>]` = her er vi nu, `[ ]` = komme
 - `[x] Fase 7: Udvidet kalender (admin + forside + nyheder)`:
   - `[x]` Udvidet kalender-skema med valgfrie felter: `endDate` (flerdages-dyrskuer), `category` (`Dyrskue`, `Åbent hus`, `Naturvandring`, `Kåring`, `Andet`), `time`, `location`, `link`, `linkLabel` og `allowInquiry` ("Spørg / tilmeld"-knap).
   - `[x]` Tilføjet adaptiv **Kommende begivenheder**-sektion (1–3 kort) på `index.html`, flyttet kalenderen helt til tops på `nyheder.html`, opdateret og offentliggjort `firestore.rules`, og deployet live.
+- `[x] Fase 8: Juridisk compliance, GDPR & tilgængelighed`:
+  - `[x]` Oprettet `privatlivspolitik.html` (GDPR art. 13, Web3Forms, Cloudflare, Firebase, Cloudinary, Google Fonts, ingen tracking-cookies samt forbehold/betingelser), linket i footeren på alle offentlige sider og tilføjet til `sitemap.xml`.
+  - `[x]` Tilføjet GDPR-oplysning ved kontaktformularen på `kontakt.html` samt tydelig `inkl. moms`-prisangivelse for pixibogen på `index.html` og `om-os.html`.
+  - `[x]` Gendannet synligt tastaturfokus på formularfelter, tilføjet `aria-invalid` ved valideringsfejl samt fokusfælde og fokus-gendannelse i modaler og mobilmenu.
 - `[>] Løbende drift & sidste tjek`:
   - `[ ]` Bekræfte at Web3Forms-nøglen i `kontakt.html` leverer til `damsgaard-galloway@outlook.dk` (test-afsendelse).
   - `[ ]` Teste delingskort på Facebook/LinkedIn.

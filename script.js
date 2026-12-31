@@ -1151,13 +1151,36 @@ async function loadDynamicContent() {
   await Promise.all(tasks);
 }
 
+// ---------- Fokusfælde til modaler og mobilmenu ----------
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function trapFocusInContainer(container, event) {
+  if (!container || container.hidden || event.key !== "Tab") return;
+  const focusable = Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hidden && el.offsetParent !== null
+  );
+  if (!focusable.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 // ---------- Pop-up for nyheder ----------
 const newsModal = document.getElementById("newsModal");
+let lastNewsModalTrigger = null;
 
 function openNewsModal(id) {
   if (!newsModal) return;
   const post = news.find((item) => item.id === id);
   if (!post) return;
+  lastNewsModalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
   const imgEl = document.getElementById("newsModalImg");
   const dateEl = document.getElementById("newsModalDate");
@@ -1192,15 +1215,25 @@ function openNewsModal(id) {
   newsModal.hidden = false;
   requestAnimationFrame(() => newsModal.classList.add("is-open"));
   document.body.style.overflow = "hidden";
+
+  const closeBtn = document.getElementById("newsModalClose");
+  if (closeBtn) {
+    requestAnimationFrame(() => closeBtn.focus());
+  }
 }
 
 function closeNewsModal() {
   if (!newsModal || newsModal.hidden) return;
   newsModal.classList.remove("is-open");
   document.body.style.overflow = "";
+  const triggerToRestore = lastNewsModalTrigger;
+  lastNewsModalTrigger = null;
   setTimeout(() => {
     if (!newsModal.classList.contains("is-open")) {
       newsModal.hidden = true;
+      if (triggerToRestore && typeof triggerToRestore.focus === "function") {
+        triggerToRestore.focus();
+      }
     }
   }, 260);
 }
@@ -1386,11 +1419,22 @@ if (contactForm) {
     formFeedback.textContent = message;
   }
 
+  [nameInput, emailInput, messageInput].forEach((field) => {
+    if (!field) return;
+    field.addEventListener("input", () => {
+      field.removeAttribute("aria-invalid");
+    });
+  });
+
   contactForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const botcheck = contactForm.querySelector('input[name="botcheck"]');
     if (botcheck && botcheck.checked) return;
+
+    [nameInput, emailInput, messageInput].forEach((field) => {
+      if (field) field.removeAttribute("aria-invalid");
+    });
 
     const name = nameInput ? nameInput.value.trim() : "";
     const email = emailInput ? emailInput.value.trim() : "";
@@ -1399,6 +1443,9 @@ if (contactForm) {
     const message = messageInput ? messageInput.value.trim() : "";
 
     if (!name || !email || !message) {
+      if (!name && nameInput) nameInput.setAttribute("aria-invalid", "true");
+      if (!email && emailInput) emailInput.setAttribute("aria-invalid", "true");
+      if (!message && messageInput) messageInput.setAttribute("aria-invalid", "true");
       showFormFeedback("Udfyld venligst navn, e-mail og besked før du sender.", true);
       if (!name && nameInput) nameInput.focus();
       else if (!email && emailInput) emailInput.focus();
@@ -1407,6 +1454,7 @@ if (contactForm) {
     }
 
     if ((emailInput && !emailInput.checkValidity()) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (emailInput) emailInput.setAttribute("aria-invalid", "true");
       showFormFeedback("Indtast venligst en gyldig e-mailadresse.", true);
       if (emailInput) emailInput.focus();
       return;
@@ -1477,14 +1525,17 @@ const menuToggle = document.getElementById("menuToggle");
 const mobileDrawer = document.getElementById("mobileDrawer");
 const drawerBackdrop = document.getElementById("drawerBackdrop");
 const drawerClose = document.getElementById("drawerClose");
+let lastDrawerTrigger = null;
 
 function openDrawer() {
   if (!mobileDrawer || !drawerBackdrop || !menuToggle) return;
+  lastDrawerTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : menuToggle;
   mobileDrawer.hidden = false;
   drawerBackdrop.hidden = false;
   requestAnimationFrame(() => {
     mobileDrawer.classList.add("is-open");
     drawerBackdrop.classList.add("is-open");
+    if (drawerClose) drawerClose.focus();
   });
   menuToggle.setAttribute("aria-expanded", "true");
   document.body.style.overflow = "hidden";
@@ -1496,10 +1547,15 @@ function closeDrawer() {
   if (drawerBackdrop) drawerBackdrop.classList.remove("is-open");
   if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
   document.body.style.overflow = "";
+  const triggerToRestore = lastDrawerTrigger;
+  lastDrawerTrigger = null;
   setTimeout(() => {
     if (!mobileDrawer.classList.contains("is-open")) {
       mobileDrawer.hidden = true;
       if (drawerBackdrop) drawerBackdrop.hidden = true;
+      if (triggerToRestore && typeof triggerToRestore.focus === "function") {
+        triggerToRestore.focus();
+      }
     }
   }, 340);
 }
@@ -1518,6 +1574,16 @@ document.addEventListener("keydown", (e) => {
     closeDrawer();
     closeAnimalModal();
     closeNewsModal();
+    return;
+  }
+  if (e.key === "Tab") {
+    if (animalModal && !animalModal.hidden) {
+      trapFocusInContainer(animalModal, e);
+    } else if (newsModal && !newsModal.hidden) {
+      trapFocusInContainer(newsModal, e);
+    } else if (mobileDrawer && !mobileDrawer.hidden) {
+      trapFocusInContainer(mobileDrawer, e);
+    }
   }
 });
 

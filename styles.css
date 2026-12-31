@@ -2462,13 +2462,44 @@ p {
 .form-row textarea:focus {
   border-color: var(--forest);
   background: var(--white);
-  outline: none;
+  box-shadow: 0 0 0 3px rgba(35, 61, 43, 0.16);
+}
+
+.form-row input:focus-visible,
+.form-row textarea:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
+}
+
+.form-row input[aria-invalid="true"],
+.form-row textarea[aria-invalid="true"] {
+  border-color: var(--rust);
+  background: #fdf6f3;
+}
+
+.form-privacy-note {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.form-privacy-note a {
+  color: var(--forest);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.form-privacy-note a:hover {
+  color: var(--rust);
 }
 
 .form-hint {
   font-size: 0.8rem;
   color: var(--muted);
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   text-align: center;
 }
 
@@ -3541,7 +3572,12 @@ p {
 .admin-card .form-row select:focus {
   border-color: var(--forest);
   background: var(--white);
-  outline: none;
+  box-shadow: 0 0 0 3px rgba(35, 61, 43, 0.16);
+}
+
+.admin-card .form-row select:focus-visible {
+  outline: 3px solid var(--rust);
+  outline-offset: 2px;
 }
 
 .admin-field-help {
@@ -4131,3 +4167,76 @@ p {
     padding-top: 28px;
   }
 }
+
+/* ---------- Privatlivspolitik & betingelser ---------- */
+
+.legal-content {
+  max-width: 820px;
+  display: grid;
+  gap: 20px;
+}
+
+.legal-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 28px 32px;
+  box-shadow: var(--shadow-sm);
+}
+
+.legal-card h2 {
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  margin-bottom: 12px;
+}
+
+.legal-card p {
+  color: var(--ink);
+  line-height: 1.72;
+  margin-bottom: 12px;
+}
+
+.legal-card p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-card a {
+  color: var(--forest);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-card a:hover {
+  color: var(--rust);
+}
+
+.legal-card code {
+  font-size: 0.9em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.legal-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  line-height: 1.68;
+}
+
+.legal-updated {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--muted) !important;
+}
+
+@media (max-width: 640px) {
+  .legal-card {
+    padding: 22px 20px;
+  }
+}
+
